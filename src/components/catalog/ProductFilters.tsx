@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useTransition, useOptimistic } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -35,11 +35,26 @@ export function ProductFilters({
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const [, startTransition] = useTransition();
 
-  const activeBrands = searchParams.getAll("marca");
-  const activeCategories = searchParams.getAll("categoria");
-  const activePrice = searchParams.get("preco");
-  const onlyInStock = searchParams.get("disponivel") === "1";
+  /**
+   * Estado otimista.
+   *
+   * A URL é a fonte da verdade, mas atualizá-la exige ida ao servidor. Sem
+   * isto, o checkbox só marcaria depois da resposta — em conexão lenta o
+   * clique parece não ter funcionado. O valor otimista responde na hora e é
+   * substituído pelo real assim que a navegação conclui.
+   */
+  const [otimista, aplicarOtimista] = useOptimistic(
+    searchParams.toString(),
+    (_atual: string, novo: string) => novo,
+  );
+  const params = new URLSearchParams(otimista);
+
+  const activeBrands = params.getAll("marca");
+  const activeCategories = params.getAll("categoria");
+  const activePrice = params.get("preco");
+  const onlyInStock = params.get("disponivel") === "1";
 
   const activeCount =
     activeBrands.length +
@@ -59,21 +74,25 @@ export function ProductFilters({
   }, [open]);
 
   function update(mutate: (params: URLSearchParams) => void) {
-    const params = new URLSearchParams(searchParams.toString());
-    mutate(params);
-    params.delete("page"); // filtrar sempre reinicia a paginação
-    const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const proximos = new URLSearchParams(otimista);
+    mutate(proximos);
+    proximos.delete("page"); // filtrar sempre reinicia a paginação
+    const qs = proximos.toString();
+
+    startTransition(() => {
+      aplicarOtimista(qs);
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    });
   }
 
   function toggleMulti(key: string, value: string) {
-    update((params) => {
-      const current = params.getAll(key);
-      params.delete(key);
+    update((proximos) => {
+      const current = proximos.getAll(key);
+      proximos.delete(key);
       const next = current.includes(value)
         ? current.filter((v) => v !== value)
         : [...current, value];
-      next.forEach((v) => params.append(key, v));
+      next.forEach((v) => proximos.append(key, v));
     });
   }
 
@@ -109,6 +128,7 @@ export function ProductFilters({
             key={range.id}
             label={range.label}
             type="radio"
+            name="faixa-de-preco"
             checked={activePrice === range.id}
             onChange={() =>
               update((params) => {
@@ -136,7 +156,12 @@ export function ProductFilters({
       {activeCount > 0 && (
         <button
           type="button"
-          onClick={() => router.push(pathname, { scroll: false })}
+          onClick={() =>
+            startTransition(() => {
+              aplicarOtimista("");
+              router.push(pathname, { scroll: false });
+            })
+          }
           className="min-h-11 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary underline decoration-brand-accent underline-offset-4"
         >
           Limpar filtros ({activeCount})
@@ -231,16 +256,20 @@ function CheckboxRow({
   checked,
   onChange,
   type = "checkbox",
+  name,
 }: {
   label: string;
   checked: boolean;
   onChange: () => void;
   type?: "checkbox" | "radio";
+  /** Obrigatório em radios: sem `name` eles não formam um grupo. */
+  name?: string;
 }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink">
       <input
         type={type}
+        name={name}
         checked={checked}
         onChange={onChange}
         className="size-4 accent-[var(--color-brand-primary)]"
