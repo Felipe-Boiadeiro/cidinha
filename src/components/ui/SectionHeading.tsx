@@ -40,7 +40,7 @@ export function SectionHeading({
         {eyebrow && (
           <p
             className={cn(
-              "flex items-center gap-2.5 text-brand-secondary",
+              "flex items-center gap-2.5 text-brand-secondary-text",
               centered && "justify-center",
             )}
           >

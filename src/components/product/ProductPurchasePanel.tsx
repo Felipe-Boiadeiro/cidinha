@@ -64,7 +64,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       {/* Variações */}
       {product.variants.length > 1 && (
         <fieldset className="mt-8">
-          <legend className="text-eyebrow text-brand-secondary">
+          <legend className="text-eyebrow text-brand-secondary-text">
             Escolha a opção
           </legend>
           <div className="mt-3 flex flex-wrap gap-2.5">

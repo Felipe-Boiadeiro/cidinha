@@ -34,7 +34,7 @@ export function ComingSoon({
         className="h-16 w-auto opacity-90"
       />
 
-      <p className="mt-8 flex items-center gap-2.5 text-brand-secondary">
+      <p className="mt-8 flex items-center gap-2.5 text-brand-secondary-text">
         <Icon name="sparkle" size={11} className="text-brand-accent" />
         <span className="text-eyebrow">Em breve</span>
       </p>

@@ -18,8 +18,11 @@
   --color-wine-900: #5a1d33; /* OFICIAL */
   --color-wine-950: #451626; /* derivado — hover/active do botão primário */
 
-  /* Rosé queimado — OFICIAL. Decorativo: falha contraste como texto (2.63:1) */
+  /* Rosé queimado — OFICIAL. Decorativo: falha contraste como texto (2.79:1) */
   --color-rose-600: #c6866b;
+  /* derivado — obrigatório quando o rosé precisa carregar texto.
+     4.99:1 sobre cream-25, 4.69:1 sobre cream-50, 5.26:1 sobre surface-raised */
+  --color-rose-800: #8e604d;
 
   /* Coral claro — OFICIAL */
   --color-coral-400: #f2a98b;
@@ -52,7 +55,10 @@
   --color-brand-primary-hover: var(--color-wine-950);
   --color-brand-accent: var(--color-coral-400);
   --color-brand-accent-hover: var(--color-coral-500);
+  /* Decorativo: bordas, divisores, preenchimento — nunca texto. */
   --color-brand-secondary: var(--color-rose-600);
+  /* Use este quando o tom rosé precisar ser lido como texto. */
+  --color-brand-secondary-text: var(--color-rose-800);
   --color-brand-tertiary: var(--color-olive-800);
 
   --color-surface: var(--color-cream-25);

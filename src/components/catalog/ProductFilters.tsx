@@ -245,7 +245,7 @@ function FilterGroup({
 }) {
   return (
     <fieldset>
-      <legend className="text-eyebrow text-brand-secondary">{title}</legend>
+      <legend className="text-eyebrow text-brand-secondary-text">{title}</legend>
       <div className="mt-3 space-y-0.5">{children}</div>
     </fieldset>
   );

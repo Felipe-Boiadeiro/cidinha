@@ -1,0 +1,105 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+/**
+ * Auditoria automatizada de acessibilidade (RNF05 / SDD §14).
+ *
+ * O axe cobre o que é verificável por máquina: contraste, rótulos, ordem de
+ * headings, atributos ARIA, alternativa textual. O que ele NÃO cobre — ordem
+ * de foco fazer sentido, texto alternativo ser *correto*, conteúdo ser
+ * compreensível — está registrado em docs/qualidade/acessibilidade.md e
+ * precisa de conferência humana.
+ *
+ * O limiar é zero violações `serious` e `critical`. Quando uma aparecer, o
+ * caminho é corrigir o código — nunca afrouxar o teste.
+ */
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+const ROTAS = [
+  { nome: "Home", url: "/" },
+  { nome: "Catálogo", url: "/catalogo" },
+  { nome: "Catálogo filtrado", url: "/catalogo?marca=natura&sort=menor-preco" },
+  { nome: "Catálogo vazio", url: "/catalogo?marca=vult&preco=acima-350" },
+  { nome: "Categoria", url: "/categoria/skincare" },
+  { nome: "Marca", url: "/marca/natura" },
+  { nome: "Produto", url: "/produto/deo-parfum-essencia-ambar" },
+  { nome: "Busca com resultado", url: "/busca?q=serum" },
+  { nome: "Busca sem resultado", url: "/busca?q=zzzz" },
+  { nome: "Favoritos vazio", url: "/favoritos" },
+  { nome: "Marcas", url: "/marcas" },
+  { nome: "Categorias", url: "/categorias" },
+  { nome: "Presentes", url: "/presentes" },
+  { nome: "Promoções", url: "/promocoes" },
+  { nome: "Sobre", url: "/sobre" },
+  { nome: "Contato", url: "/contato" },
+  { nome: "FAQ", url: "/faq" },
+  { nome: "Em breve", url: "/carrinho" },
+  { nome: "404", url: "/pagina-que-nao-existe" },
+];
+
+for (const rota of ROTAS) {
+  test(`${rota.nome} sem violações de acessibilidade`, async ({ page }) => {
+    await page.goto(rota.url);
+
+    const resultado = await new AxeBuilder({ page })
+      .withTags(TAGS)
+      .analyze();
+
+    const graves = resultado.violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+
+    // Mensagem detalhada: sem isso o relatório só diz "esperava 0, veio 2".
+    const detalhe = graves
+      .map(
+        (v) =>
+          `\n[${v.impact}] ${v.id}: ${v.help}\n  ${v.nodes
+            .slice(0, 3)
+            .map((n) => n.target.join(" "))
+            .join("\n  ")}`,
+      )
+      .join("\n");
+
+    expect(graves, `Violações em ${rota.nome}:${detalhe}`).toHaveLength(0);
+  });
+}
+
+test("o drawer de navegação mobile devolve o foco ao fechar", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "O drawer só existe no viewport mobile");
+
+  await page.goto("/");
+
+  const abrir = page.getByRole("button", { name: /abrir menu/i });
+  await abrir.click();
+
+  const fechar = page.getByRole("button", { name: /fechar menu/i });
+  await expect(fechar).toBeVisible();
+  await fechar.click();
+
+  // Devolver o foco a quem abriu é o que impede a pessoa que navega por
+  // teclado de ser jogada para o topo do documento.
+  await expect(abrir).toBeFocused();
+});
+
+test("o drawer de navegação fecha com Escape", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "O drawer só existe no viewport mobile");
+
+  await page.goto("/");
+  await page.getByRole("button", { name: /abrir menu/i }).click();
+  await page.keyboard.press("Escape");
+
+  await expect(page.getByRole("button", { name: /fechar menu/i })).toBeHidden();
+});
+
+test("o link de pular para o conteúdo aparece ao focar", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+
+  const pular = page.getByRole("link", { name: /pular para o conteúdo/i });
+  await expect(pular).toBeFocused();
+  await expect(pular).toBeVisible();
+});

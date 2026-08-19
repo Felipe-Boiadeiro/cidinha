@@ -52,7 +52,7 @@ export function InstitutionalSection() {
 
         {/* Texto */}
         <div>
-          <p className="flex items-center gap-2.5 text-brand-secondary">
+          <p className="flex items-center gap-2.5 text-brand-secondary-text">
             <Icon name="sparkle" size={11} className="text-brand-accent" />
             <span className="text-eyebrow">Sua curadoria de beleza</span>
           </p>

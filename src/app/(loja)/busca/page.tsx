@@ -56,7 +56,7 @@ export default async function BuscaPage({
             />
 
             <div className="mt-10 text-center">
-              <p className="text-eyebrow text-brand-secondary">
+              <p className="text-eyebrow text-brand-secondary-text">
                 Ou navegue por categoria
               </p>
               <ul className="mt-4 flex flex-wrap justify-center gap-2">
