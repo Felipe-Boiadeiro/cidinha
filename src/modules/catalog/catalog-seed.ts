@@ -33,6 +33,8 @@ export const PHOTO = {
   powderPot: "1503236823255-94609f598e71",
   serumsCream: "1585652757141-8837d676fac8",
   hairDryer: "1522338140262-f46f5913618a",
+  oilOnSkin: "1573461160327-b450ce3d8e7f",
+  amberVials: "1602928321679-560bb453f190",
 } as const;
 
 const img = (id: string, altText: string) => ({ url: `${IMG}${id}${SQ}`, altText });
@@ -157,15 +159,15 @@ export const catalog: ProductListItem[] = [
   },
   {
     id: "prd-8",
-    slug: "protetor-solar-facial-fps50",
-    name: "Protetor Solar Facial FPS 50",
-    shortDescription: "Toque seco 50g",
+    slug: "serum-facial-noturno",
+    name: "Sérum Facial Noturno",
+    shortDescription: "Regeneração noturna 30ml",
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "skincare",
-    image: img(PHOTO.orangeTubes, "Bisnagas de protetor solar em tom coral apoiadas sobre tecido branco"),
+    image: img(PHOTO.amberVials, "Frascos âmbar de sérum facial alinhados sobre superfície de mármore claro"),
     price: 89.9,
-    variantLabel: "50g",
+    variantLabel: "30ml",
     installments: 3,
     rating: { average: 4.7, count: 203 },
     inStock: false,
@@ -195,7 +197,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "corpo",
-    image: img(PHOTO.oilEucalyptus, "Frasco de óleo corporal sobre bandeja de madeira ao lado de ramo de eucalipto"),
+    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo corporal sobre a pele, em luz quente"),
     price: 119.9,
     variantLabel: "150ml",
     installments: 6,

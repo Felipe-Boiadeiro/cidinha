@@ -68,7 +68,7 @@
   --color-feedback-error: var(--color-error-700);
 
   /* --------------------------------------------------------------------
-     TIPOGRAFIA — Playfair Display (títulos) + Montserrat (corpo/UI)
+     TIPOGRAFIA — Playfair Display (títulos) + Nunito Sans (corpo/UI)
      Resolve Open Question #10.
      Escala modular ~1.2 no corpo, saltos maiores no display editorial.
      ------------------------------------------------------------------ */
@@ -249,5 +249,56 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* ============================================================================
+   PROSA INSTITUCIONAL
+   Único contexto do site com texto contínuo longo.
+   ========================================================================== */
+
+@layer components {
+  .prose-cidinha h2 {
+    font-size: var(--text-2xl);
+    line-height: 1.3;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .prose-cidinha h3 {
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .prose-cidinha p {
+    color: var(--color-ink-muted);
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+  }
+
+  .prose-cidinha ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--color-ink-muted);
+  }
+
+  .prose-cidinha li {
+    margin-bottom: 0.5rem;
+    line-height: 1.8;
+  }
+
+  .prose-cidinha a {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand-accent);
+    text-underline-offset: 4px;
+  }
+
+  .prose-cidinha strong {
+    color: var(--color-ink);
+    font-weight: 600;
   }
 }

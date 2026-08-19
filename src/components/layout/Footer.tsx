@@ -32,7 +32,7 @@ const NAV_COLUMNS = [
       { label: "Perguntas frequentes", href: "/faq" },
       { label: "Prazos e entrega", href: "/entrega" },
       { label: "Trocas e devoluções", href: "/trocas" },
-      { label: "Acompanhar pedido", href: "/conta/pedidos" },
+      { label: "Acompanhar pedido", href: "/conta" },
     ],
   },
   {

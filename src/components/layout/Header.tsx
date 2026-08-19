@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { useFavorites } from "@/modules/favorites/store";
 
 /**
  * Cabeçalho principal.
@@ -31,6 +32,7 @@ const NAV_LINKS = [
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { count: favoritesCount } = useFavorites();
   const menuId = useId();
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -161,7 +163,7 @@ export function Header() {
             className="relative flex size-11 items-center justify-center rounded-sm text-brand-primary transition-colors hover:bg-surface-sunken"
           >
             <Icon name="heart" title="Favoritos" />
-            <CounterBadge count={2} label="itens nos favoritos" />
+            <CounterBadge count={favoritesCount} label="itens nos favoritos" />
           </Link>
 
           <Link
@@ -169,7 +171,8 @@ export function Header() {
             className="relative flex size-11 items-center justify-center rounded-sm text-brand-primary transition-colors hover:bg-surface-sunken"
           >
             <Icon name="bag" title="Sacola de compras" />
-            <CounterBadge count={3} label="itens na sacola" />
+            {/* Sem contador: o carrinho só ganha estado real na Fase 3 —
+                exibir um número fixo seria informação falsa. */}
           </Link>
         </div>
       </div>

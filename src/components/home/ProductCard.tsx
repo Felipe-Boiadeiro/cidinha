@@ -9,6 +9,7 @@ import { Rating } from "@/components/ui/Rating";
 import { formatPrice } from "@/modules/catalog/data";
 import type { ProductListItem } from "@/modules/catalog/types";
 import { cn } from "@/lib/cn";
+import { useFavorites } from "@/modules/favorites/store";
 
 /**
  * Card de produto — kit de UI oficial, seção "Cards de produto".
@@ -32,7 +33,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, priority }: ProductCardProps) {
-  const [favorited, setFavorited] = useState(false);
+  const { has, toggle } = useFavorites();
+  const favorited = has(product.id);
   const [cartState, setCartState] = useState<CartState>("idle");
 
   const currentPrice = product.promotionalPrice ?? product.price;
@@ -79,7 +81,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
 
           <button
             type="button"
-            onClick={() => setFavorited((v) => !v)}
+            onClick={() => toggle(product.id)}
             aria-pressed={favorited}
             className="pointer-events-auto flex size-11 items-center justify-center rounded-full bg-surface-raised/90 text-brand-primary shadow-subtle backdrop-blur-sm transition-colors hover:bg-surface-raised"
           >
