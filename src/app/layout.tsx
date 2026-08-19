@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Montserrat } from "next/font/google";
+import { Playfair_Display, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 
 /**
@@ -14,17 +14,19 @@ const playfair = Playfair_Display({
   style: ["normal", "italic"],
 });
 
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
+const nunitoSans = Nunito_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700"],
 });
 
-const SITE_URL = "https://cidinhamultimarcas.com.br";
-const SITE_NAME = "Cidinha Multimarcas";
-const SITE_DESCRIPTION =
-  "As melhores marcas de beleza e autocuidado, selecionadas com carinho para realçar sua beleza todos os dias. Frete grátis acima de R$199 para todo o Brasil.";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  ALLOW_INDEXING,
+} from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -56,9 +58,10 @@ export const metadata: Metadata = {
     title: `${SITE_NAME} — Beleza, Escolha e Confiança`,
     description: SITE_DESCRIPTION,
   },
+  // Desligado enquanto a vitrine roda com catálogo de demonstração.
   robots: {
-    index: true,
-    follow: true,
+    index: ALLOW_INDEXING,
+    follow: ALLOW_INDEXING,
   },
 };
 
@@ -74,7 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${playfair.variable} ${montserrat.variable} h-full`}
+      className={`${playfair.variable} ${nunitoSans.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <a

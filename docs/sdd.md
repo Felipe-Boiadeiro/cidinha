@@ -300,7 +300,7 @@ Estratégias:
 
 - Imagens de produto sempre via `next/image` com lazy loading fora da
   dobra e dimensões explícitas (evita CLS).
-- Fontes (Playfair Display, Montserrat) carregadas com `font-display: swap`
+- Fontes (Playfair Display, Nunito Sans) carregadas com `font-display: swap`
   e subsetting para os caracteres usados.
 - Cache: páginas de catálogo/produto em ISR; carrinho/sessão em Redis.
 - Bundle: divisão de código por rota (padrão do Next.js App Router);

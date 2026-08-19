@@ -135,7 +135,18 @@ confirmada no wordmark do logo:
 | Papel | Fonte | Exemplo observado no material |
 |---|---|---|
 | **Headings** (Título 1, 2, 3 / logo wordmark) | **Playfair Display** (serifada) | "Elegante e sofisticado", "Beleza que inspira confiança", "Escolhas que te fazem bem", wordmark "Cidinha" |
-| **Body / UI** (subtítulo, texto, legenda, navegação, botões) | **Montserrat** (sans-serif) | "BELEZA • ESCOLHA • CONFIANÇA", "Produtos selecionados com carinho...", itens de menu |
+| **Body / UI** (subtítulo, texto, legenda, navegação, botões) | **Montserrat** (sans-serif) *(material original — ver mudança abaixo)* | "BELEZA • ESCOLHA • CONFIANÇA", "Produtos selecionados com carinho...", itens de menu |
+
+> **Mudança pós-implementação:** ao ver a Montserrat em uso real (card de
+> produto, texto pequeno), o responsável do projeto achou as formas
+> geométricas "quadradas demais" e pediu letras mais arredondadas. Comparei
+> 8 alternativas (Lato, Source Sans 3, Figtree, Karla, Nunito Sans, Work
+> Sans, Mulish, mantendo Montserrat) renderizadas com o conteúdo real do
+> `ProductCard`, e a decisão final foi **Nunito Sans** — terminais
+> arredondados discretos, sem virar infantil, mantendo boa legibilidade em
+> corpo pequeno. Playfair Display nos títulos não mudou. A tabela e os
+> tokens abaixo refletem o estado atual (Nunito Sans), não mais o material
+> original.
 
 ### Escala tipográfica observada
 
@@ -144,15 +155,20 @@ confirmada no wordmark do logo:
 | `--font-heading-1` | Playfair Display | Título principal do Hero ("Cuidados que te fazem bem") | Regular/Italic combinados (segunda linha em itálico) |
 | `--font-heading-2` | Playfair Display | Títulos de seção | Regular |
 | `--font-heading-3` | Playfair Display | Subtítulos de bloco | Regular |
-| `--font-subtitle` | Montserrat | Categorias de texto, rótulos de UI (uppercase, letter-spacing largo) | Semibold, uppercase |
-| `--font-body` | Montserrat | Texto corrido, descrição de produto | Regular |
-| `--font-caption` | Montserrat | Legendas, preços secundários, metadados | Regular/Medium, tamanho reduzido |
+| `--font-subtitle` | Nunito Sans | Categorias de texto, rótulos de UI (uppercase, letter-spacing largo) | Semibold, uppercase |
+| `--font-body` | Nunito Sans | Texto corrido, descrição de produto | Regular |
+| `--font-caption` | Nunito Sans | Legendas, preços secundários, metadados | Regular/Medium, tamanho reduzido |
 
 **Padrão observado:** títulos combinam peso regular com trechos em itálico
 para dar ênfase editorial (ex.: "Cuidados que **_te fazem bem_**" — segunda
-linha em itálico). Textos de apoio/categorias em Montserrat usam
+linha em itálico). Textos de apoio/categorias em Nunito Sans usam
 **letter-spacing amplo e caixa alta** (ex.: "BELEZA • ESCOLHA • CONFIANÇA",
-rótulos "SÍMBOLO PRINCIPAL", "TIPOGRAFIA").
+rótulos "SÍMBOLO PRINCIPAL", "TIPOGRAFIA") — o padrão visual do material
+original se manteve, só a família trocou.
+
+**Implementação:** `src/app/layout.tsx` carrega `Playfair_Display` e
+`Nunito_Sans` via `next/font/google`; a variável CSS é `--font-body` (ver
+`src/app/globals.css`), não mais `--font-montserrat`.
 
 ### Escala numérica — definida na implementação (Fase 1)
 

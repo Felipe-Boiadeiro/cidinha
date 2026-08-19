@@ -27,7 +27,9 @@
 - Setup do projeto Next.js (App Router, TypeScript, Tailwind)
 - Configuração de lint/format/typecheck
 - Tokens do Design System aplicados ao Tailwind (cores validadas por
-  contraste, tipografia Playfair Display + Montserrat, escala de espaçamento)
+  contraste, tipografia Playfair Display + Nunito Sans — ver mudança de
+  fonte de corpo em [Design System §2](design-system/design-system.md#2-tipografia)
+  —, escala de espaçamento)
 - Componentes base: `Button`, `Input`, `Badge`, `Card`, `Icon`
 - Camada de dados tipada com seed em memória, usando **as mesmas formas** do
   [Domain Model](domain/domain-model.md) (`Product`, `ProductVariant`,

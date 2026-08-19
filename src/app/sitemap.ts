@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getBrands, getFeaturedProducts } from "@/modules/catalog/data";
-
-const SITE_URL = "https://cidinhamultimarcas.com.br";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Sitemap dinâmico — SDD §12 / RNF04.
