@@ -79,13 +79,26 @@
 
 ## Fase 4 — Administração
 
-- Painel `/admin` (RBAC staff/admin) — ver [ADR-010](architecture/decisions.md#adr-010-localização-do-painel-administrativo)
-- CRUD de produtos, categorias, marcas, estoque
-- Gestão de pedidos (mudança de status, rastreio)
-- Gestão de clientes (leitura)
-- Cupons e promoções
-- Banners e conteúdo institucional
-- Configurações da loja
+> **Parcialmente entregue.** As telas de consulta existem sobre a camada de
+> seed. O que falta depende de banco de dados: sem persistência não existe
+> "salvar", e um formulário que aceita edição e perde tudo no próximo
+> request é pior que não ter formulário.
+
+- [x] Painel `/admin` com casca, navegação e dashboard de métricas — ver
+  [ADR-010](architecture/decisions.md#adr-010-localização-do-painel-administrativo)
+- [x] Listagem de produtos com filtro por estoque
+- [x] Ficha do produto (campos, variações, imagens, atributos) — formulário
+  **desabilitado**, com o motivo dito na tela
+- [x] Categorias e marcas com métricas por recorte
+- [x] Estoque com destaque de reposição e receita parada
+- [ ] RBAC staff/admin — depende de Auth.js (Fase 2). Hoje a rota exibe aviso
+  permanente de que está desprotegida
+- [ ] Edição e criação (CRUD de escrita) — depende do banco
+- [ ] Gestão de pedidos (mudança de status, rastreio) — depende do banco
+- [ ] Gestão de clientes (leitura) — depende do banco
+- [ ] Cupons e promoções — depende do banco
+- [ ] Banners e conteúdo institucional — depende do banco
+- [ ] Configurações da loja — depende do banco
 
 ## Fase 5 — Integrações
 
@@ -97,13 +110,22 @@
 
 ## Fase 6 — Qualidade
 
-- Testes automatizados completos (unitário, integração, E2E — ver
-  [Architecture Overview §Estratégia de testes](architecture/overview.md#estratégia-de-testes))
-- Auditoria de performance (Core Web Vitals — ver [SDD §13](sdd.md#13-performance))
-- Auditoria de SEO ([SDD §12](sdd.md#12-seo))
-- Auditoria de acessibilidade WCAG 2.1 AA ([SDD §14](sdd.md#14-acessibilidade))
-- Revisão de segurança ([SDD §15](sdd.md#15-segurança))
-- Observabilidade em produção (Sentry, Vercel Analytics, logs estruturados)
+> **Parcialmente entregue** sobre a superfície que já existe. Volta a ser
+> cobrada quando banco, carrinho e checkout entrarem.
+
+- [x] Testes unitários (Vitest) — 51 casos sobre consulta de catálogo e
+  métricas do painel
+- [x] Testes E2E (Playwright) — 110 casos em desktop e mobile, cobrindo
+  caminho de compra, filtros, busca, favoritos e painel
+- [x] Auditoria de acessibilidade WCAG 2.1 AA — axe-core em 25 rotas × 2
+  viewports, zero violações; ver [relatório](qualidade/acessibilidade.md)
+- [x] Auditoria de performance e SEO — ver [relatório](qualidade/performance-seo.md).
+  CLS 0.000; LCP ainda 139ms acima da meta por causa das imagens em domínio
+  de terceiros, que saem na Fase 2 (ADR-007)
+- [ ] Testes de integração de checkout e pagamento — dependem da Fase 3
+- [ ] Revisão de segurança ([SDD §15](sdd.md#15-segurança)) — faz sentido
+  depois que houver autenticação e dados pessoais em trânsito
+- [ ] Observabilidade em produção (Sentry, Vercel Analytics, logs estruturados)
 
 ---
 

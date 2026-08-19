@@ -1,0 +1,76 @@
+import { test, expect } from "@playwright/test";
+
+/**
+ * Painel administrativo.
+ *
+ * Dois comportamentos aqui não são cosméticos e precisam de teste:
+ * o aviso de rota desprotegida e o formulário desabilitado. Ambos existem
+ * para não enganar quem opera — se alguém os remover por engano, o painel
+ * passa a mentir sobre segurança e sobre persistência.
+ */
+
+test("o painel avisa que a rota não tem proteção", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page.getByText(/rota sem proteção/i)).toBeVisible();
+});
+
+test("o painel não é indexável", async ({ page }) => {
+  await page.goto("/admin");
+  const robots = page.locator('meta[name="robots"]');
+  await expect(robots).toHaveAttribute("content", /noindex/);
+});
+
+test("a visão geral mostra métricas reais do catálogo", async ({ page }) => {
+  await page.goto("/admin");
+
+  await expect(page.getByRole("heading", { name: /visão geral/i })).toBeVisible();
+
+  // Os quatro cartões de métrica precisam existir. "Produtos" aparece também
+  // na navegação lateral, então a asserção mira o conteúdo principal.
+  const principal = page.getByRole("main");
+  await expect(principal.getByText(/ticket médio/i)).toBeVisible();
+  await expect(principal.getByText(/em promoção/i)).toBeVisible();
+  await expect(principal.getByText(/receita parada/i)).toBeVisible();
+
+  // O ticket médio precisa ser um valor em Real, não um placeholder.
+  await expect(principal.getByText(/R\$\s?\d+,\d{2}/).first()).toBeVisible();
+});
+
+test("a listagem de produtos lista o catálogo e filtra por estoque", async ({
+  page,
+}) => {
+  await page.goto("/admin/produtos");
+
+  const linhas = page.locator("tbody tr");
+  const totalGeral = await linhas.count();
+  expect(totalGeral).toBeGreaterThan(0);
+
+  await page.getByRole("link", { name: "Sem estoque" }).click();
+  await expect(page).toHaveURL(/estoque=sem/);
+
+  const filtradas = await page.locator("tbody tr").count();
+  expect(filtradas).toBeLessThan(totalGeral);
+  // Toda linha restante precisa estar esgotada.
+  await expect(page.getByText("Disponível")).toHaveCount(0);
+});
+
+test("o detalhe do produto desabilita a edição e explica por quê", async ({
+  page,
+}) => {
+  await page.goto("/admin/produtos/deo-parfum-essencia-ambar");
+
+  await expect(page.getByText(/edição indisponível nesta fase/i)).toBeVisible();
+
+  // O formulário existe, mas nenhum campo aceita digitação — a tela não
+  // pode dar a impressão de que salva.
+  const nome = page.getByLabel("Nome");
+  await expect(nome).toBeDisabled();
+});
+
+test("navegar do painel para a loja funciona", async ({ page }) => {
+  await page.goto("/admin");
+  // O link existe nos dois layouts (lista no mobile, rodapé no desktop);
+  // só um está visível por vez.
+  await page.getByRole("link", { name: /voltar para a loja/i }).first().click();
+  await expect(page).toHaveURL(/localhost:3000\/$/);
+});

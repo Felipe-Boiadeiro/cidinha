@@ -36,6 +36,14 @@ const ROTAS = [
   { nome: "FAQ", url: "/faq" },
   { nome: "Em breve", url: "/carrinho" },
   { nome: "404", url: "/pagina-que-nao-existe" },
+  // O painel administrativo segue a mesma régua de acessibilidade da loja:
+  // ADR-010 permite divergir no visual, não nos princípios técnicos.
+  { nome: "Admin — visão geral", url: "/admin" },
+  { nome: "Admin — produtos", url: "/admin/produtos" },
+  { nome: "Admin — detalhe do produto", url: "/admin/produtos/deo-parfum-essencia-ambar" },
+  { nome: "Admin — estoque", url: "/admin/estoque" },
+  { nome: "Admin — categorias", url: "/admin/categorias" },
+  { nome: "Admin — marcas", url: "/admin/marcas" },
 ];
 
 for (const rota of ROTAS) {
