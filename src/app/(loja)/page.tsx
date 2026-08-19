@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/home/Hero";
 import { BenefitsSection } from "@/components/home/BenefitsSection";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
@@ -50,54 +47,47 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
       />
 
-      <AnnouncementBar />
-      <Header />
+      <Hero />
+      <BenefitsSection />
 
-      <main id="conteudo">
-        <Hero />
-        <BenefitsSection />
+      <CategoryShowcase categories={categories} />
 
-        <CategoryShowcase categories={categories} />
+      <section
+        aria-labelledby="destaques-titulo"
+        className="container-brand py-14 lg:py-20"
+      >
+        <SectionHeading
+          id="destaques-titulo"
+          eyebrow="Selecionados para você"
+          title="Produtos em destaque"
+          description="O que está saindo mais da nossa curadoria neste mês."
+          action={{ label: "Ver tudo", href: "/catalogo" }}
+        />
+        <div className="mt-9">
+          <ProductGrid products={featured} priorityCount={2} />
+        </div>
+      </section>
 
-        <section
-          aria-labelledby="destaques-titulo"
-          className="container-brand py-14 lg:py-20"
-        >
-          <SectionHeading
-            id="destaques-titulo"
-            eyebrow="Selecionados para você"
-            title="Produtos em destaque"
-            description="O que está saindo mais da nossa curadoria neste mês."
-            action={{ label: "Ver tudo", href: "/catalogo" }}
-          />
-          <div className="mt-9">
-            <ProductGrid products={featured} priorityCount={2} />
-          </div>
-        </section>
+      <PromotionBanner />
 
-        <PromotionBanner />
+      <section
+        aria-labelledby="ofertas-titulo"
+        className="container-brand py-14 lg:py-20"
+      >
+        <SectionHeading
+          id="ofertas-titulo"
+          eyebrow="Aproveite"
+          title="Ofertas da semana"
+          description="Produtos com desconto por tempo limitado, com o mesmo cuidado de sempre."
+          action={{ label: "Todas as ofertas", href: "/promocoes" }}
+        />
+        <div className="mt-9">
+          <ProductGrid products={promotional} />
+        </div>
+      </section>
 
-        <section
-          aria-labelledby="ofertas-titulo"
-          className="container-brand py-14 lg:py-20"
-        >
-          <SectionHeading
-            id="ofertas-titulo"
-            eyebrow="Aproveite"
-            title="Ofertas da semana"
-            description="Produtos com desconto por tempo limitado, com o mesmo cuidado de sempre."
-            action={{ label: "Todas as ofertas", href: "/promocoes" }}
-          />
-          <div className="mt-9">
-            <ProductGrid products={promotional} />
-          </div>
-        </section>
-
-        <BrandSection brands={brands} />
-        <InstitutionalSection />
-      </main>
-
-      <Footer />
+      <BrandSection brands={brands} />
+      <InstitutionalSection />
     </>
   );
 }
