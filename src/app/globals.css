@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   CIDINHA MULTIMARCAS — DESIGN TOKENS
+   Fonte: docs/design-system/design-system.md
+   Arquitetura em 3 camadas: primitive -> semantic -> component
+   Todos os pares de cor foram validados contra WCAG 2.1 AA.
+   ========================================================================== */
+
+@theme {
+  /* --------------------------------------------------------------------
+     CAMADA 1 — PRIMITIVE
+     Os 6 HEX oficiais vêm de design/fbffa923 (paleta oficial da marca).
+     Valores derivados estão marcados como tal.
+     ------------------------------------------------------------------ */
+
+  /* Vinho — cor de marca principal */
+  --color-wine-900: #5a1d33; /* OFICIAL */
+  --color-wine-950: #451626; /* derivado — hover/active do botão primário */
+
+  /* Rosé queimado — OFICIAL. Decorativo: falha contraste como texto (2.63:1) */
+  --color-rose-600: #c6866b;
+
+  /* Coral claro — OFICIAL */
+  --color-coral-400: #f2a98b;
+  --color-coral-500: #e8916d; /* derivado — hover do botão secundário */
+
+  /* Creme — OFICIAL + tom mais claro observado no fundo da Home */
+  --color-cream-50: #f7efe6; /* OFICIAL */
+  --color-cream-25: #fdf6ef; /* derivado — background de página */
+  --color-cream-100: #f0e4d8; /* derivado — bordas suaves, divisores */
+
+  /* Verde oliva — OFICIAL (decorativo) + variante escura para texto */
+  --color-olive-600: #7e8a6d; /* OFICIAL — só preenchimento/borda, nunca texto normal */
+  --color-olive-800: #555d4a; /* derivado — obrigatório quando oliva carrega texto */
+
+  /* Marrom escuro — OFICIAL + variante para texto secundário */
+  --color-brown-900: #362a26; /* OFICIAL */
+  --color-brown-600: #6b5852; /* derivado — texto secundário (6.24:1) */
+
+  /* Cores funcionais — NÃO são cores de marca.
+     Escolhidas para harmonizar com a paleta quente, não Tailwind puro. */
+  --color-success-700: #3d5a38; /* 7.21:1 sobre cream-25 */
+  --color-success-50: #eaf0e6;
+  --color-error-700: #9c3327; /* 6.72:1 sobre cream-25 */
+  --color-error-50: #fbeae6;
+
+  /* --------------------------------------------------------------------
+     CAMADA 2 — SEMANTIC
+     ------------------------------------------------------------------ */
+  --color-brand-primary: var(--color-wine-900);
+  --color-brand-primary-hover: var(--color-wine-950);
+  --color-brand-accent: var(--color-coral-400);
+  --color-brand-accent-hover: var(--color-coral-500);
+  --color-brand-secondary: var(--color-rose-600);
+  --color-brand-tertiary: var(--color-olive-800);
+
+  --color-surface: var(--color-cream-25);
+  --color-surface-raised: #fffdfa;
+  --color-surface-sunken: var(--color-cream-50);
+  --color-border: var(--color-cream-100);
+
+  --color-ink: var(--color-brown-900);
+  --color-ink-muted: var(--color-brown-600);
+  --color-ink-inverse: var(--color-cream-25);
+
+  --color-feedback-success: var(--color-success-700);
+  --color-feedback-error: var(--color-error-700);
+
+  /* --------------------------------------------------------------------
+     TIPOGRAFIA — Playfair Display (títulos) + Montserrat (corpo/UI)
+     Resolve Open Question #10.
+     Escala modular ~1.2 no corpo, saltos maiores no display editorial.
+     ------------------------------------------------------------------ */
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  --text-2xs: 0.6875rem; /* 11px — micro-rótulos em caixa alta */
+  --text-2xs--line-height: 1.45;
+  --text-2xs--letter-spacing: 0.12em;
+
+  --text-xs: 0.75rem; /* 12px — legendas */
+  --text-xs--line-height: 1.5;
+
+  --text-sm: 0.875rem; /* 14px — UI, navegação, botões */
+  --text-sm--line-height: 1.6;
+
+  --text-base: 1rem; /* 16px — corpo (mínimo em mobile, evita zoom no iOS) */
+  --text-base--line-height: 1.7;
+
+  --text-lg: 1.125rem; /* 18px — corpo destacado */
+  --text-lg--line-height: 1.7;
+
+  --text-xl: 1.375rem; /* 22px */
+  --text-xl--line-height: 1.5;
+
+  --text-2xl: 1.75rem; /* 28px — título de seção mobile */
+  --text-2xl--line-height: 1.3;
+
+  --text-3xl: 2.25rem; /* 36px — título de seção desktop */
+  --text-3xl--line-height: 1.2;
+
+  --text-4xl: 2.875rem; /* 46px */
+  --text-4xl--line-height: 1.15;
+
+  --text-5xl: 3.5rem; /* 56px — headline do hero (desktop) */
+  --text-5xl--line-height: 1.1;
+
+  --text-6xl: 4.25rem; /* 68px — headline em telas grandes */
+  --text-6xl--line-height: 1.05;
+
+  /* --------------------------------------------------------------------
+     BREAKPOINTS — resolve Open Question #13. Mobile-first.
+     ------------------------------------------------------------------ */
+  --breakpoint-xs: 23.4375rem; /* 375px — smartphone pequeno */
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-md: 48rem; /* 768px — tablet */
+  --breakpoint-lg: 64rem; /* 1024px — notebook */
+  --breakpoint-xl: 80rem; /* 1280px — desktop */
+  --breakpoint-2xl: 90rem; /* 1440px — telas grandes */
+
+  /* --------------------------------------------------------------------
+     RAIOS — sutis. A referência usa cantos discretos, não pílulas
+     genéricas (exceto busca e eyebrow, que são pill).
+     ------------------------------------------------------------------ */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  /* --------------------------------------------------------------------
+     SOMBRAS — tingidas de marrom quente, nunca preto puro.
+     Discretas, conforme regra "sem sombras exageradas".
+     ------------------------------------------------------------------ */
+  --shadow-subtle: 0 1px 2px rgba(54, 42, 38, 0.04),
+    0 1px 3px rgba(54, 42, 38, 0.06);
+  --shadow-card: 0 2px 4px rgba(54, 42, 38, 0.04),
+    0 8px 24px rgba(54, 42, 38, 0.07);
+  --shadow-raised: 0 4px 8px rgba(54, 42, 38, 0.05),
+    0 16px 40px rgba(54, 42, 38, 0.1);
+
+  /* Transições — microinterações discretas */
+  --ease-brand: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-brand-primary);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Foco visível e consistente — nunca removido (WCAG 2.4.7).
+     2px de anel + 2px de deslocamento garantem área de foco perceptível. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Respeita preferência de movimento reduzido (WCAG 2.3.3) */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ============================================================================
+   UTILITÁRIOS DE MARCA
+   ========================================================================== */
+
+@layer utilities {
+  /* Micro-rótulo em caixa alta com entrelinha ampla — padrão recorrente
+     na identidade ("BELEZA • ESCOLHA • CONFIANÇA", "MULTIMARCAS"). */
+  .text-eyebrow {
+    font-size: var(--text-2xs);
+    line-height: 1.45;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* Container padrão do site */
+  .container-brand {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+    max-width: 90rem; /* 1440px — trava em telas grandes */
+  }
+
+  @media (min-width: 48rem) {
+    .container-brand {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .container-brand {
+      padding-inline: 3rem;
+    }
+  }
+
+  /* Esconde visualmente mantendo acessível a leitores de tela */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
