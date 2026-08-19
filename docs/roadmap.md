@@ -47,20 +47,25 @@
 ## Fase 2 — Dados e Catálogo
 
 > Recebe a infraestrutura que saiu da Fase 1 (ADR-011).
+>
+> **Parcialmente entregue sobre seed:** catálogo, categoria, marca, produto,
+> busca, filtros, ordenação, paginação e favoritos já existem, rodando sobre
+> a camada de dados em memória. O que resta desta fase é trocar a origem dos
+> dados — as assinaturas de consulta não mudam, então a UI não é reescrita.
 
-- Provisionamento de infraestrutura: Neon (Postgres), Upstash (Redis),
+- [ ] Provisionamento de infraestrutura: Neon (Postgres), Upstash (Redis),
   Cloudflare R2 — ver [ADR-009](architecture/decisions.md#adr-009-hospedagem-e-deploy)
-- Schema Prisma a partir do [Domain Model](domain/domain-model.md), com
+- [ ] Schema Prisma a partir do [Domain Model](domain/domain-model.md), com
   migration versionada
-- Autenticação (Auth.js) com RBAC — ver [ADR-004](architecture/decisions.md#adr-004-autenticação-e-autorização)
-- Substituição da camada de seed por consultas reais (sem alterar a UI)
-- Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
+- [ ] Autenticação (Auth.js) com RBAC — ver [ADR-004](architecture/decisions.md#adr-004-autenticação-e-autorização)
+- [ ] Substituição da camada de seed por consultas reais (sem alterar a UI)
+- [ ] Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
   `Inventory`
-- Páginas de listagem (catálogo, categoria, marca) com SSR/ISR
-- Página de produto (galeria, variações, avaliações)
-- Busca full-text (Postgres) — ver [ADR-008](architecture/decisions.md#adr-008-estratégia-de-busca)
-- Filtros e ordenação
-- Favoritos
+- [x] Páginas de listagem (catálogo, categoria, marca) — sobre seed
+- [x] Página de produto (galeria, variações, avaliações) — sobre seed
+- [ ] Busca full-text (Postgres) — hoje em memória, com a mesma assinatura — ver [ADR-008](architecture/decisions.md#adr-008-estratégia-de-busca)
+- [x] Filtros e ordenação
+- [x] Favoritos — hoje em localStorage
 
 ## Fase 3 — Experiência de compra
 
