@@ -37,6 +37,7 @@ referência já usados neste projeto — não há divergência a resolver.
 | `--color-cream-50` | `#F7EFE6` | Creme |
 | `--color-olive-600` | `#7E8A6D` | Verde oliva |
 | `--color-brown-900` | `#362A26` | Marrom escuro |
+| `--color-rose-800` | `#8E604D` *(derivado, definido na auditoria de acessibilidade)* | Rosé escurecido — obrigatório quando o tom rosé precisa ser **lido como texto**; o rosé oficial mede 2.79:1 e falha. 4.99:1 sobre creme. Ver [Auditoria de Acessibilidade](../qualidade/acessibilidade.md) |
 | `--color-olive-800` | `#555D4A` *(derivado, não está nos materiais originais)* | Verde-oliva escurecido — criado nesta revisão exclusivamente para uso como **texto/fundo de texto**, onde `--color-olive-600` falha contraste (ver [Validação de contraste](#validação-de-contraste) abaixo). Precisa de confirmação do time de design antes da implementação — ver [Open Questions](../open-questions.md) |
 
 Cores adicionais observadas nos materiais de UI/Home, sem HEX explícito nos

@@ -23,7 +23,7 @@ import { catalog, productDetails, defaultDetail, PHOTO } from "./catalog-seed";
 const IMG = "https://images.unsplash.com/photo-";
 
 export const HERO_IMAGE = {
-  url: `${IMG}${PHOTO.oilEucalyptus}?w=1400&h=1300&fit=crop&q=85`,
+  url: `${IMG}${PHOTO.oilEucalyptus}?w=1100&h=1030&fit=crop&q=80`,
   altText:
     "Frasco de óleo facial sobre bandeja de madeira clara, ao lado de ramo de eucalipto, em luz natural",
 };

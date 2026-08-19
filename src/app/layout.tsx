@@ -79,6 +79,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${playfair.variable} ${nunitoSans.variable} h-full`}
     >
+      <head>
+        {/*
+          A imagem do hero é o elemento LCP e vem de domínio externo. Sem
+          preconnect, o navegador só inicia DNS + TCP + TLS depois de
+          descobrir a URL no HTML — atraso que aparece direto no LCP.
+          Sai quando as imagens migrarem para o R2 na Fase 2 (ADR-007).
+        */}
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link rel="dns-prefetch" href="https://images.unsplash.com" />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#conteudo"
