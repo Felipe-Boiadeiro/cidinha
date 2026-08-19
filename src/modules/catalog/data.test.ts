@@ -1,0 +1,120 @@
+import { describe, it, expect } from "vitest";
+import {
+  getAllProducts,
+  getProductBySlug,
+  getProductsByCategory,
+  getProductsByBrand,
+  getRelatedProducts,
+  getCategoryBySlug,
+  getBrandBySlug,
+  getPromotionalProducts,
+  categories,
+  brands,
+} from "./data";
+
+describe("catálogo de demonstração", () => {
+  it("tem produtos suficientes para exercitar paginação (>12)", async () => {
+    const all = await getAllProducts();
+    expect(all.length).toBeGreaterThan(12);
+  });
+
+  it("não repete slug", async () => {
+    const all = await getAllProducts();
+    const slugs = all.map((p) => p.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it("só referencia categorias e marcas que existem", async () => {
+    const all = await getAllProducts();
+    const catSlugs = new Set(categories.map((c) => c.slug));
+    const brandSlugs = new Set(brands.map((b) => b.slug));
+    for (const p of all) {
+      expect(catSlugs.has(p.categorySlug)).toBe(true);
+      expect(brandSlugs.has(p.brandSlug)).toBe(true);
+    }
+  });
+
+  it("exige alt text em toda imagem de produto", async () => {
+    const all = await getAllProducts();
+    for (const p of all) {
+      expect(p.image.altText.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("nunca tem preço promocional maior ou igual ao preço cheio", async () => {
+    const all = await getAllProducts();
+    for (const p of all) {
+      if (p.promotionalPrice !== undefined) {
+        expect(p.promotionalPrice).toBeLessThan(p.price);
+      }
+    }
+  });
+
+  it("calcula o percentual de desconto de quem está em promoção", async () => {
+    const promos = await getPromotionalProducts();
+    expect(promos.length).toBeGreaterThan(0);
+    for (const p of promos) {
+      expect(p.discountPercentage).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("getProductBySlug", () => {
+  it("devolve null para slug inexistente", async () => {
+    expect(await getProductBySlug("nao-existe")).toBeNull();
+  });
+
+  it("devolve o detalhe completo de um produto existente", async () => {
+    const p = await getProductBySlug("deo-parfum-essencia-ambar");
+    expect(p).not.toBeNull();
+    expect(p!.description.length).toBeGreaterThan(0);
+    expect(p!.images.length).toBeGreaterThan(0);
+    expect(p!.variants.length).toBeGreaterThan(0);
+  });
+
+  it("garante ao menos uma variação mesmo sem detalhe próprio no seed", async () => {
+    const p = await getProductBySlug("creme-para-maos-nutritivo");
+    expect(p!.variants).toHaveLength(1);
+    expect(p!.variants[0].label).toBe(p!.variantLabel);
+  });
+});
+
+describe("getRelatedProducts", () => {
+  it("nunca inclui o próprio produto", async () => {
+    const related = await getRelatedProducts("serum-vitamina-c-iluminador");
+    expect(related.some((p) => p.slug === "serum-vitamina-c-iluminador")).toBe(false);
+  });
+
+  it("só devolve produtos da mesma categoria", async () => {
+    const related = await getRelatedProducts("serum-vitamina-c-iluminador");
+    expect(related.every((p) => p.categorySlug === "skincare")).toBe(true);
+  });
+
+  it("respeita o limite pedido", async () => {
+    const related = await getRelatedProducts("serum-vitamina-c-iluminador", 2);
+    expect(related.length).toBeLessThanOrEqual(2);
+  });
+
+  it("devolve vazio para produto inexistente", async () => {
+    expect(await getRelatedProducts("nao-existe")).toEqual([]);
+  });
+});
+
+describe("consultas por categoria e marca", () => {
+  it("filtra por categoria", async () => {
+    const items = await getProductsByCategory("perfumes");
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((p) => p.categorySlug === "perfumes")).toBe(true);
+  });
+
+  it("filtra por marca", async () => {
+    const items = await getProductsByBrand("natura");
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((p) => p.brandSlug === "natura")).toBe(true);
+  });
+
+  it("devolve null para slug de categoria ou marca inexistente", async () => {
+    expect(await getCategoryBySlug("nao-existe")).toBeNull();
+    expect(await getBrandBySlug("nao-existe")).toBeNull();
+  });
+});

@@ -120,3 +120,21 @@ export interface BenefitItem {
   title: string;
   description: string;
 }
+
+/**
+ * Projeção completa da página de produto: tudo de `ProductListItem` mais o
+ * que só a página de detalhe precisa. Corresponde a `Product` +
+ * `ProductVariant[]` + `ProductImage[]` do Domain Model.
+ */
+export interface ProductDetail extends ProductListItem {
+  description: string;
+  images: { url: string; altText: string }[];
+  variants: {
+    id: string;
+    label: string;
+    price: number;
+    promotionalPrice?: number;
+    inStock: boolean;
+  }[];
+  attributes: Record<string, string>;
+}
