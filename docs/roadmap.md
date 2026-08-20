@@ -55,8 +55,12 @@
 
 - [ ] Provisionamento de infraestrutura: Neon (Postgres), Upstash (Redis),
   Cloudflare R2 — ver [ADR-009](architecture/decisions.md#adr-009-hospedagem-e-deploy)
-- [ ] Schema Prisma a partir do [Domain Model](domain/domain-model.md), com
-  migration versionada
+- [x] Schema Prisma a partir do [Domain Model](domain/domain-model.md), com
+  migration versionada — 20 tabelas em `prisma/`. **Executada e verificada em
+  Postgres 16 real** (container descartável): restrições `CHECK` rejeitam nota
+  fora de 1–5, quantidade não positiva e estoque negativo; a unicidade impede
+  avaliação duplicada; a busca full-text encontra "ambar" para "Âmbar". Falta
+  só a string de conexão para rodar `prisma migrate deploy`
 - [ ] Autenticação (Auth.js) com RBAC — ver [ADR-004](architecture/decisions.md#adr-004-autenticação-e-autorização)
 - [ ] Substituição da camada de seed por consultas reais (sem alterar a UI)
 - [ ] Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
@@ -66,7 +70,10 @@
   Avaliações entregues no **estado vazio**: a loja está abrindo e ainda não
   recebeu nenhuma. As notas fictícias do seed (`4,7 · 128 avaliações`) foram
   removidas por não terem lastro — ver `src/modules/reviews/reviews-seed.ts`
-- [ ] Busca full-text (Postgres) — hoje em memória, com a mesma assinatura — ver [ADR-008](architecture/decisions.md#adr-008-estratégia-de-busca)
+- [ ] Busca full-text (Postgres) — hoje em memória, com a mesma assinatura — ver [ADR-008](architecture/decisions.md#adr-008-estratégia-de-busca).
+  A coluna `tsvector` e o índice GIN já estão na migration, com configuração
+  `portuguese_unaccent` própria: sem ela, quem digitasse "ambar" não achava
+  "Âmbar" — verificado em banco real
 - [x] Filtros e ordenação
 - [x] Favoritos — hoje em localStorage
 
