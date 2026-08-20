@@ -75,7 +75,7 @@ qualquer publicação com dado verdadeiro — não é item de polimento.
 
 | Área | Resultado |
 |---|---|
-| Dependências | `npm audit --omit=dev`: **0 vulnerabilidades** |
+| Dependências | `npm audit`: **0 vulnerabilidades** — ver nota sobre `deepmerge-ts` abaixo |
 | Segredos no repositório | nenhum arquivo `.env` versionado; `.env*` no `.gitignore` |
 | `eval` / `innerHTML` | nenhuma ocorrência fora dos quatro JSON-LD já tratados |
 | Entrada do usuário refletida | o termo de busca é renderizado como texto por React, que escapa; não entra em nenhum JSON-LD |
@@ -83,6 +83,26 @@ qualquer publicação com dado verdadeiro — não é item de polimento.
 | `localStorage` (favoritos) | leitura protegida por `try/catch`, `Array.isArray` e filtro de tipo — conteúdo adulterado não quebra a página |
 | Hosts de imagem | `remotePatterns` restrito a `images.unsplash.com`, sem curinga de host |
 | Indexação | `robots.txt` bloqueia o site inteiro enquanto `NEXT_PUBLIC_ALLOW_INDEXING` não for `true` |
+
+### Nota — `deepmerge-ts` (introduzida e resolvida na mesma revisão)
+
+Instalar o Prisma 7 trouxe 3 vulnerabilidades altas por uma cadeia transitiva:
+`@prisma/client` → `prisma` → `@prisma/config` → `deepmerge-ts@7.1.5`
+([GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx):
+esgotamento de pilha ao mesclar grafos recursivos).
+
+`@prisma/client` é dependência de **produção**, então a cadeia entrava na
+árvore publicada — não dava para tratar como problema só de desenvolvimento.
+
+A correção sugerida pelo npm era rebaixar o Prisma para 6.12 (major para trás).
+Em vez disso, foi fixada a versão corrigida por `overrides` no `package.json`:
+
+```json
+"overrides": { "deepmerge-ts": "^8.0.0" }
+```
+
+Verificado depois da troca: `prisma validate` passa e `prisma migrate diff`
+continua gerando as 20 tabelas. `npm audit` voltou a 0.
 
 ---
 

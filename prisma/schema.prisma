@@ -1,0 +1,531 @@
+// Schema Prisma — Fase 2
+//
+// Traduzido de docs/domain/domain-model.md. Onde o modelo de domínio tomou uma
+// decisão explícita, o comentário aqui repete o PORQUÊ — para que ninguém a
+// desfaça por parecer redundante ao ler só o schema.
+//
+// Convenções do domain model aplicadas em tudo:
+//   - id UUID em toda entidade
+//   - createdAt / updatedAt em toda entidade
+//   - relacionamento obrigatório = FK não-nula; opcional = FK anulável
+//
+// Dinheiro é Decimal(10,2), nunca Float: ponto flutuante binário não
+// representa 0,10 exatamente, e erro de centavo em pedido é erro contábil.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// A URL de conexão não mora mais aqui (Prisma 7): fica em prisma.config.ts,
+// lida de DATABASE_URL.
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  customer
+  staff
+  admin
+}
+
+enum ProductStatus {
+  draft
+  active
+  archived
+}
+
+enum OrderStatus {
+  pending_payment
+  paid
+  processing
+  shipped
+  delivered
+  canceled
+  refunded
+}
+
+enum PaymentMethod {
+  pix
+  boleto
+  credit_card
+}
+
+enum PaymentStatus {
+  pending
+  approved
+  rejected
+  refunded
+}
+
+enum DiscountType {
+  percentage
+  fixed
+}
+
+enum ReviewStatus {
+  pending
+  approved
+  rejected
+}
+
+enum BannerPosition {
+  home_hero
+  home_secondary
+  category_top
+}
+
+// ---------------------------------------------------------------------------
+// Pessoas
+// ---------------------------------------------------------------------------
+
+/// Cliente da loja OU usuário administrativo — um modelo só, para não duplicar
+/// a lógica de autenticação (ADR-004). O papel separa os dois.
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  name            String
+  email           String    @unique
+  /// Nulo quando o login for apenas social (previsto, ainda não implementado).
+  passwordHash    String?
+  phone           String?
+  role            UserRole  @default(customer)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  addresses Address[]
+  orders    Order[]
+  favorites Favorite[]
+  reviews   Review[]
+  carts     Cart[]
+
+  @@index([role])
+}
+
+model Address {
+  id            String  @id @default(uuid()) @db.Uuid
+  userId        String  @db.Uuid
+  label         String
+  recipientName String
+  zipCode       String
+  street        String
+  number        String
+  complement    String?
+  neighborhood  String
+  city          String
+  state         String
+  isDefault     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------------
+
+model Brand {
+  id           String  @id @default(uuid()) @db.Uuid
+  name         String
+  slug         String  @unique
+  logoImageUrl String?
+  description  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+/// Autorreferência permite subcategoria (Skincare → Hidratantes).
+/// `parentCategoryId` nulo = categoria raiz.
+model Category {
+  id               String  @id @default(uuid()) @db.Uuid
+  name             String
+  slug             String  @unique
+  parentCategoryId String? @db.Uuid
+  /// Referência ao ícone do Design System (ex.: "perfume", "dropper").
+  iconKey          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   Category?  @relation("Subcategoria", fields: [parentCategoryId], references: [id])
+  children Category[] @relation("Subcategoria")
+  products Product[]
+
+  @@index([parentCategoryId])
+}
+
+/// Unidade CONCEITUAL do produto (ex.: "La Vie Est Belle"). O que se vende de
+/// fato é ProductVariant — separar evita repetir nome, descrição e marca em
+/// cada tamanho ou tom.
+model Product {
+  id               String        @id @default(uuid()) @db.Uuid
+  name             String
+  slug             String        @unique
+  description      String
+  shortDescription String?
+  brandId          String        @db.Uuid
+  categoryId       String        @db.Uuid
+  status           ProductStatus @default(draft)
+  /// Atributos que variam por categoria (tom, tipo de pele, volume). JSONB em
+  /// vez de coluna por atributo: o conjunto muda por categoria e cresce sem
+  /// migration (ADR-003).
+  attributes       Json          @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brand      Brand              @relation(fields: [brandId], references: [id])
+  category   Category           @relation(fields: [categoryId], references: [id])
+  variants   ProductVariant[]
+  images     ProductImage[]
+  reviews    Review[]
+  favorites  Favorite[]
+  promotions ProductPromotion[]
+
+  @@index([brandId])
+  @@index([categoryId])
+  // O catálogo é sempre filtrado por status na loja; sem este índice toda
+  // listagem varre produto arquivado à toa.
+  @@index([status])
+}
+
+/// Unidade VENDÍVEL (ex.: "La Vie Est Belle 50ml"). Só o que muda entre
+/// variações mora aqui: SKU, preço, peso e dimensões.
+model ProductVariant {
+  id               String   @id @default(uuid()) @db.Uuid
+  productId        String   @db.Uuid
+  sku              String   @unique
+  variantLabel     String
+  price            Decimal  @db.Decimal(10, 2)
+  promotionalPrice Decimal? @db.Decimal(10, 2)
+  /// Peso e dimensões existem para a cotação de frete (Melhor Envio, ADR-006).
+  weightGrams      Int
+  dimensionsCm     Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventory  Inventory?
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String @id @default(uuid()) @db.Uuid
+  productId String @db.Uuid
+  /// Servida do Cloudflare R2 (ADR-007).
+  url       String
+  /// NÃO é opcional: imagem sem texto alternativo é barreira de acessibilidade
+  /// (SDD §14). Imagem decorativa recebe string vazia, de forma deliberada.
+  altText   String
+  position  Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
+
+/// Estoque separado da variação para isolar reserva e baixa, que sofrem
+/// concorrência entre carrinhos simultâneos durante o checkout.
+///
+/// REGRA DE EXPIRAÇÃO (domain model): toda reserva vive 15 minutos a partir do
+/// início do pagamento. Não confirmado no prazo, volta para quantityAvailable —
+/// sem isso, carrinho abandonado trava estoque para sempre.
+model Inventory {
+  id                String @id @default(uuid()) @db.Uuid
+  productVariantId  String @unique @db.Uuid
+  quantityAvailable Int    @default(0)
+  quantityReserved  Int    @default(0)
+  lowStockThreshold Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Carrinho
+// ---------------------------------------------------------------------------
+
+/// Existe para visitante (sessionToken) e para autenticado (userId).
+///
+/// Subtotal, desconto, frete e total NÃO são colunas: são calculados na camada
+/// de serviço. Persistir valor derivado garante divergência entre o número
+/// guardado e a regra que o produziu.
+model Cart {
+  id           String  @id @default(uuid()) @db.Uuid
+  userId       String? @db.Uuid
+  /// Identifica o carrinho do visitante; migrado para userId no login.
+  sessionToken String? @unique
+  couponId     String? @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coupon Coupon?    @relation(fields: [couponId], references: [id])
+  items  CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  cartId           String  @db.Uuid
+  productVariantId String  @db.Uuid
+  quantity         Int
+  /// Preço no momento em que o item entrou no carrinho — serve para exibir e
+  /// auditar, não para cobrar. A cobrança usa o preço vigente na compra.
+  unitPriceSnapshot Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart           Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id])
+
+  /// Uma linha por variação. É o que torna possível a REGRA DE MERGE do
+  /// domain model: ao entrar na conta, quantidades da mesma variação são
+  /// somadas (com teto no estoque disponível) em vez de gerar item duplicado.
+  @@unique([cartId, productVariantId])
+  @@index([cartId])
+}
+
+// ---------------------------------------------------------------------------
+// Pedido
+// ---------------------------------------------------------------------------
+
+/// O endereço é SNAPSHOT, não FK para Address — decisão explícita do domain
+/// model, por duas razões: pedido de visitante não tem User e portanto não tem
+/// endereço no livro de endereços; e editar ou apagar um endereço depois não
+/// pode reescrever o histórico de uma compra já feita.
+model Order {
+  id     String  @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+
+  shippingRecipientName String
+  shippingZipCode       String
+  shippingStreet        String
+  shippingNumber        String
+  shippingComplement    String?
+  shippingNeighborhood  String
+  shippingCity          String
+  shippingState         String
+
+  status         OrderStatus @default(pending_payment)
+  /// Valores congelados na criação do pedido — mesma razão do snapshot acima.
+  subtotal       Decimal     @db.Decimal(10, 2)
+  shippingCost   Decimal     @db.Decimal(10, 2)
+  discountTotal  Decimal     @db.Decimal(10, 2) @default(0)
+  total          Decimal     @db.Decimal(10, 2)
+  couponId       String?     @db.Uuid
+  shippingMethod String
+  trackingCode   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User?       @relation(fields: [userId], references: [id])
+  coupon   Coupon?     @relation(fields: [couponId], references: [id])
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  orderId          String  @db.Uuid
+  productVariantId String  @db.Uuid
+  quantity         Int
+  /// Preço congelado no momento da compra.
+  unitPrice        Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id])
+
+  @@index([orderId])
+}
+
+/// UMA TENTATIVA de pagamento. A relação com Order é 1:N, nunca 1:1 — um
+/// pagamento recusado e retentado com outro método gera DOIS registros.
+///
+/// CRITÉRIO DE "PAGAMENTO ATIVO" (domain model): vale o Payment mais recente
+/// cujo status não seja `rejected`. Tentativas recusadas ficam no histórico
+/// para auditoria — nunca são apagadas nem sobrescritas.
+model Payment {
+  id           String        @id @default(uuid()) @db.Uuid
+  orderId      String        @db.Uuid
+  provider     String
+  method       PaymentMethod
+  installments Int           @default(1)
+  status       PaymentStatus @default(pending)
+  /// ID da transação no provedor. É a CHAVE DE IDEMPOTÊNCIA do webhook: o
+  /// Mercado Pago reentrega a mesma notificação por design, e sem esta
+  /// restrição única a reentrega criaria pedido duplicado ou baixaria estoque
+  /// duas vezes (SDD §15).
+  externalReferenceId String @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Descontos
+// ---------------------------------------------------------------------------
+
+/// Cupom digitado pelo cliente (ex.: BEMVINDA10).
+model Coupon {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique
+  discountType   DiscountType
+  discountValue  Decimal      @db.Decimal(10, 2)
+  minOrderValue  Decimal?     @db.Decimal(10, 2)
+  maxUses        Int?
+  maxUsesPerUser Int?
+  validFrom      DateTime
+  validUntil     DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  carts  Cart[]
+  orders Order[]
+}
+
+/// Promoção aplicada ao produto pela loja — diferente de Coupon, que o cliente
+/// digita.
+model Promotion {
+  id                 String   @id @default(uuid()) @db.Uuid
+  name               String
+  discountPercentage Decimal  @db.Decimal(5, 2)
+  startsAt           DateTime
+  endsAt             DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products ProductPromotion[]
+}
+
+/// Junção explícita (N:N) em vez de relação implícita do Prisma: uma tabela
+/// nomeada pode ganhar colunas próprias depois sem migration destrutiva.
+model ProductPromotion {
+  productId   String @db.Uuid
+  promotionId String @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, promotionId])
+}
+
+// ---------------------------------------------------------------------------
+// Interação do cliente
+// ---------------------------------------------------------------------------
+
+model Favorite {
+  id        String @id @default(uuid()) @db.Uuid
+  userId    String @db.Uuid
+  productId String @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+/// Avaliação de produto.
+///
+/// `status` existe porque a moderação acontece ANTES da publicação: só
+/// `approved` é exibido e entra na média. A camada de consulta já filtra
+/// assim desde a Fase 1 (src/modules/reviews/data.ts).
+model Review {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @db.Uuid
+  productId String       @db.Uuid
+  /// Nota inteira de 1 a 5 — a faixa é imposta por CHECK na migration, porque
+  /// o Prisma não expressa restrição de intervalo no schema.
+  rating    Int
+  comment   String?
+  status    ReviewStatus @default(pending)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  /// Uma avaliação por pessoa por produto.
+  @@unique([userId, productId])
+  @@index([productId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Conteúdo administrável
+// ---------------------------------------------------------------------------
+
+model Banner {
+  id       String         @id @default(uuid()) @db.Uuid
+  title    String
+  subtitle String?
+  imageUrl String
+  ctaLabel String
+  ctaUrl   String
+  position BannerPosition
+  startsAt DateTime?
+  endsAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position])
+}
+
+/// Linha única (singleton): configurações gerais da loja.
+///
+/// É para cá que migram, na Fase 4, os canais de contato hoje lidos de
+/// variável de ambiente em src/lib/contato.ts.
+model StoreSettings {
+  id                    String  @id @default(uuid()) @db.Uuid
+  freeShippingThreshold Decimal @db.Decimal(10, 2)
+  whatsappNumber        String?
+  instagramHandle       String?
+  supportEmail          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

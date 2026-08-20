@@ -49,3 +49,6 @@ next-env.d.ts
 /playwright-report
 /blob-report
 /playwright/.cache
+
+# cliente Prisma gerado — reconstruído por `prisma generate`
+/src/generated
