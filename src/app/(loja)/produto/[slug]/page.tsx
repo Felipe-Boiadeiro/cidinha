@@ -19,6 +19,7 @@ import {
   benefits,
 } from "@/modules/catalog/data";
 import { SITE_URL } from "@/lib/site";
+import { jsonLdScript } from "@/lib/json-ld";
 
 /**
  * O catálogo é um conjunto finito e conhecido — `generateStaticParams` lista
@@ -118,7 +119,7 @@ export default async function ProdutoPage({
     <div className="container-brand py-8 lg:py-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd) }}
       />
 
       <Breadcrumb

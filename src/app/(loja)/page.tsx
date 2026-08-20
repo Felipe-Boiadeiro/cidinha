@@ -13,6 +13,7 @@ import {
   getCategories,
   getBrands,
 } from "@/modules/catalog/data";
+import { jsonLdScript } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -44,7 +45,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(storeJsonLd) }}
       />
 
       <Hero />

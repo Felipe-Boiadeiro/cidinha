@@ -1,5 +1,41 @@
 import type { NextConfig } from "next";
 
+/**
+ * Política de segurança de conteúdo — SDD §15 ("XSS: sanitização + CSP").
+ *
+ * LIMITAÇÃO CONHECIDA: `script-src` precisa de `'unsafe-inline'` porque o Next
+ * injeta scripts inline de hidratação sem nonce. Uma política estrita exige
+ * gerar um nonce por requisição em middleware, o que tornaria dinâmicas as 18
+ * páginas de produto hoje pré-renderizadas (SSG) — e são justamente elas que
+ * dependem de `dynamicParams = false` para devolver 404 de verdade. A troca
+ * fica para a Fase 2, quando o middleware de autenticação já existir e o
+ * catálogo sair do build.
+ *
+ * O que esta política JÁ entrega, mesmo com essa limitação: bloqueia carregar
+ * script de origem externa, bloqueia enviar dados para endpoint de terceiro
+ * (`connect-src`), impede a loja de ser embutida em iframe de outro site
+ * (`frame-ancestors`) e restringe de onde vêm imagens e fontes.
+ */
+const desenvolvimento = process.env.NODE_ENV === "development";
+
+const csp = [
+  "default-src 'self'",
+  // 'unsafe-eval' só em dev: o Fast Refresh depende dele.
+  `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}`,
+  // O Tailwind e o próprio componente de distribuição usam style inline.
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://images.unsplash.com",
+  // As fontes são auto-hospedadas pelo next/font — nenhum domínio externo.
+  "font-src 'self'",
+  `connect-src 'self'${desenvolvimento ? " ws: wss:" : ""}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  // Fora de dev: o servidor local roda em http e a diretiva atrapalharia.
+  ...(desenvolvimento ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
 const nextConfig: NextConfig = {
   images: {
     /**
@@ -15,6 +51,29 @@ const nextConfig: NextConfig = {
       },
     ],
     formats: ["image/avif", "image/webp"],
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          // Impede o navegador de adivinhar o tipo do conteúdo e executar como
+          // script algo servido como imagem ou texto.
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Não vaza a URL completa (que carrega termo de busca e filtros) ao
+          // navegar para outro site.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Redundante com frame-ancestors, mas cobre navegador antigo.
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+        ],
+      },
+    ];
   },
 };
 

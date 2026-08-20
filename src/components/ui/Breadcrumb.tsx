@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { jsonLdScript } from "@/lib/json-ld";
 
 /**
  * Trilha de navegação + dados estruturados `BreadcrumbList` (SDD §12).
@@ -29,7 +30,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       <nav aria-label="Trilha de navegação">
         <ol className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">

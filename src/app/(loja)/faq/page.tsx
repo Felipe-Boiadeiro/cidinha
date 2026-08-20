@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InstitutionalShell } from "@/components/institucional/PageShell";
+import { jsonLdScript } from "@/lib/json-ld";
 
 export const metadata: Metadata = {
   title: "Perguntas frequentes",
@@ -50,7 +51,7 @@ export default function FaqPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }}
       />
       <InstitutionalShell
         eyebrow="Tire suas dúvidas"
