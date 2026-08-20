@@ -353,16 +353,21 @@ escopo — "banners").
 
 ### StoreSettings
 
-Configurações gerais da loja (seção 5 — "configurações da loja"): valor
-mínimo para frete grátis, informações de contato, redes sociais.
+Configurações gerais da loja (seção 5 — "configurações da loja"):
+informações de contato e redes sociais.
 
 | Campo | Tipo | Observação |
 |---|---|---|
 | `id` | UUID | linha única (singleton) |
-| `freeShippingThreshold` | decimal | ex.: 199,00 |
 | `whatsappNumber` | string | |
 | `instagramHandle` | string | |
 | `supportEmail` | string | |
+
+**Removido:** `freeShippingThreshold` (era `decimal`, ex.: 199,00). A dona
+confirmou em 2026-08-20 que a loja não oferece frete grátis por valor mínimo.
+O campo era obrigatório, então forçaria quem criasse a linha singleton a
+inventar um valor — e valor inventado aqui reaparece como promessa na vitrine.
+Removido do banco pela migration `20260820125717_remove_free_shipping_threshold`.
 
 ## Entidades explicitamente **não criadas** nesta fase
 

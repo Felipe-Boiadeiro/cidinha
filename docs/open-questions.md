@@ -12,7 +12,7 @@
 | 1 | Contrato/taxas do Mercado Pago já foram negociados? | [ADR-005](architecture/decisions.md#adr-005-gateway-de-pagamento) recomenda Mercado Pago tecnicamente, mas custo/prazo de repasse é decisão de negócio | `TBD` |
 | 2 | Contrato do Melhor Envio (ou transportadora direta) já existe? | [ADR-006](architecture/decisions.md#adr-006-cálculo-e-contratação-de-frete) depende de conta ativa na plataforma | `TBD` |
 | 3 | Faixa etária, renda e comportamento de compra exatos do público-alvo | O SDD infere o público a partir do tom visual/verbal da marca, mas não há pesquisa de público formalizada | `TBD` |
-| 4 | Valor de R$199 para frete grátis e cupom `BEMVINDA10` são definitivos ou apenas exemplos de mockup? | Afeta diretamente `StoreSettings.freeShippingThreshold` e a régua de cupons | `TBD` |
+| 4 | Valor de R$199 para frete grátis e cupom `BEMVINDA10` são definitivos ou apenas exemplos de mockup? | Afetava `StoreSettings.freeShippingThreshold` e a régua de cupons | **RESOLVIDO 2026-08-20:** nenhum dos dois existe. A loja não oferece frete grátis por valor mínimo nem cupom de boas-vindas. Ambos removidos do site, e o campo removido do schema. |
 | 5 | Quais marcas efetivamente serão vendidas (lista oficial)? | Materiais mostram Lancôme e Natura apenas como exemplo de mockup | `TBD` |
 | 6 | Política de troca/devolução | Citada como página institucional no SDD, mas sem conteúdo definido | `TBD` |
 

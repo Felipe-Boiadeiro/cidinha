@@ -164,10 +164,12 @@ Fluxo de 4 etapas, conforme a barra de progresso já definida no kit de UI
    referenciados por FK — ver justificativa em
    [Domain Model — Order](domain/domain-model.md#order--orderitem).
 3. **Entrega** — exibição das opções de frete retornadas pelo Melhor Envio
-   (preço e prazo por transportadora), com aplicação automática de frete
-   grátis se o subtotal ultrapassar `StoreSettings.freeShippingThreshold`.
-4. **Pagamento** — Pix, boleto ou cartão parcelado via Mercado Pago (ver
-   [ADR-005](architecture/decisions.md#adr-005-gateway-de-pagamento)).
+   (preço e prazo por transportadora). Não há regra de frete grátis: a dona
+   confirmou em 2026-08-20 que a loja não oferece isenção por valor mínimo.
+4. **Pagamento** — Pix, boleto ou cartão **à vista** via Mercado Pago (ver
+   [ADR-005](architecture/decisions.md#adr-005-gateway-de-pagamento)). A loja
+   não parcela; `Payment.installments` registra o que o provedor devolveu,
+   não uma política da loja.
 5. **Resumo do pedido** — revisão final antes da confirmação.
 6. **Confirmação** — criação do `Order` (com valores congelados),
    `OrderItem`s e `Payment`; baixa da reserva de estoque; e-mail de

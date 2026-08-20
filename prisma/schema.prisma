@@ -182,6 +182,20 @@ model Product {
   /// migration (ADR-003).
   attributes       Json          @default("{}")
 
+  /// Coluna de busca full-text (ADR-008). É GERADA pelo Postgres a partir de
+  /// nome e descrições — a migration inicial a cria, porque `tsvector` não tem
+  /// tipo correspondente no Prisma.
+  ///
+  /// POR QUE ELA PRECISA ESTAR DECLARADA AQUI, mesmo sendo Unsupported: sem
+  /// esta linha o Prisma não sabe que a coluna existe e trata como desvio —
+  /// o próximo `migrate dev` gera um DROP COLUMN dela e do índice GIN,
+  /// destruindo a busca sem que ninguém tenha pedido. Aconteceu de verdade ao
+  /// gerar a migration que removeu freeShippingThreshold.
+  ///
+  /// `?` porque o Prisma exige que campo Unsupported seja opcional ou tenha
+  /// default; a coluna real é NOT NULL por ser GENERATED ALWAYS ... STORED.
+  searchVector Unsupported("tsvector")?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -198,6 +212,9 @@ model Product {
   // O catálogo é sempre filtrado por status na loja; sem este índice toda
   // listagem varre produto arquivado à toa.
   @@index([status])
+  // GIN sobre a coluna de busca. Declarado pelo mesmo motivo da coluna: sem
+  // isto o Prisma derruba o índice na próxima migration.
+  @@index([searchVector], type: Gin)
 }
 
 /// Unidade VENDÍVEL (ex.: "La Vie Est Belle 50ml"). Só o que muda entre
@@ -381,6 +398,13 @@ model Payment {
   orderId      String        @db.Uuid
   provider     String
   method       PaymentMethod
+  /// Quantas parcelas o PROVEDOR processou — não é política da loja.
+  ///
+  /// A loja vende à vista, então na prática isto é sempre 1. O campo fica
+  /// porque registra o que o Mercado Pago devolveu, e não o que a loja
+  /// pretendia: se o parcelamento for habilitado no painel do provedor sem
+  /// passar por aqui, é este campo que mostra o que a cliente foi de fato
+  /// cobrada. Descartá-lo seria jogar fora prova de cobrança.
   installments Int           @default(1)
   status       PaymentStatus @default(pending)
   /// ID da transação no provedor. É a CHAVE DE IDEMPOTÊNCIA do webhook: o
@@ -519,9 +543,15 @@ model Banner {
 ///
 /// É para cá que migram, na Fase 4, os canais de contato hoje lidos de
 /// variável de ambiente em src/lib/contato.ts.
+///
+/// NÃO TEM `freeShippingThreshold`. O campo existia como Decimal obrigatório,
+/// vindo do domain model original, mas a dona confirmou que a loja não
+/// oferece frete grátis por valor mínimo. Um campo obrigatório para uma regra
+/// inexistente forçaria quem criasse a linha singleton a inventar um número —
+/// e um número inventado aqui vira promessa na vitrine. Se a regra passar a
+/// existir, o campo volta por migration própria, aí sim com significado.
 model StoreSettings {
   id                    String  @id @default(uuid()) @db.Uuid
-  freeShippingThreshold Decimal @db.Decimal(10, 2)
   whatsappNumber        String?
   instagramHandle       String?
   supportEmail          String?

@@ -1,0 +1,25 @@
+-- Remove `StoreSettings.freeShippingThreshold`.
+--
+-- O campo era Decimal(10,2) NOT NULL, herdado do domain model original. A dona
+-- confirmou em 2026-08-20 que a loja não oferece frete grátis por valor mínimo,
+-- então o campo obrigava quem criasse a linha singleton a inventar um número —
+-- e número inventado aqui reaparece como promessa na vitrine.
+--
+-- Nenhum dado é perdido: a tabela ainda não tem linha em produção.
+ALTER TABLE "StoreSettings" DROP COLUMN "freeShippingThreshold";
+
+-- ATENÇÃO A QUEM FOR GERAR A PRÓXIMA MIGRATION
+--
+-- O `prisma migrate dev` acrescenta sozinho esta linha aqui:
+--
+--     ALTER TABLE "Product" ALTER COLUMN "searchVector" DROP DEFAULT;
+--
+-- Ela precisa ser APAGADA à mão, como foi apagada aqui. `searchVector` é uma
+-- coluna GENERATED ALWAYS ... STORED (ver migration inicial); o Prisma não
+-- representa colunas geradas, lê a expressão como se fosse um default e tenta
+-- removê-la. O Postgres recusa com "column is a generated column" (42601), de
+-- modo que o erro aparece na hora — não corrompe nada silenciosamente.
+--
+-- Antes de `searchVector` estar declarado em schema.prisma, o estrago era pior
+-- e silencioso: o Prisma emitia DROP COLUMN "searchVector" e DROP INDEX do GIN,
+-- destruindo a busca full-text inteira sem ninguém pedir.
