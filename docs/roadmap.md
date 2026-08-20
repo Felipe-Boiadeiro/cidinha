@@ -62,7 +62,10 @@
 - [ ] Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
   `Inventory`
 - [x] Páginas de listagem (catálogo, categoria, marca) — sobre seed
-- [x] Página de produto (galeria, variações, avaliações) — sobre seed
+- [x] Página de produto (galeria, variações, avaliações) — sobre seed.
+  Avaliações entregues no **estado vazio**: a loja está abrindo e ainda não
+  recebeu nenhuma. As notas fictícias do seed (`4,7 · 128 avaliações`) foram
+  removidas por não terem lastro — ver `src/modules/reviews/reviews-seed.ts`
 - [ ] Busca full-text (Postgres) — hoje em memória, com a mesma assinatura — ver [ADR-008](architecture/decisions.md#adr-008-estratégia-de-busca)
 - [x] Filtros e ordenação
 - [x] Favoritos — hoje em localStorage
@@ -96,6 +99,9 @@
 - [ ] Edição e criação (CRUD de escrita) — depende do banco
 - [ ] Gestão de pedidos (mudança de status, rastreio) — depende do banco
 - [ ] Gestão de clientes (leitura) — depende do banco
+- [ ] Moderação de avaliações (aprovar/rejeitar) — o campo `status` já existe
+  no modelo e a consulta já filtra por `approved`; falta a tela, que depende
+  do banco
 - [ ] Cupons e promoções — depende do banco
 - [ ] Banners e conteúdo institucional — depende do banco
 - [ ] Configurações da loja — depende do banco
@@ -113,10 +119,10 @@
 > **Parcialmente entregue** sobre a superfície que já existe. Volta a ser
 > cobrada quando banco, carrinho e checkout entrarem.
 
-- [x] Testes unitários (Vitest) — 51 casos sobre consulta de catálogo e
-  métricas do painel
-- [x] Testes E2E (Playwright) — 110 casos em desktop e mobile, cobrindo
-  caminho de compra, filtros, busca, favoritos e painel
+- [x] Testes unitários (Vitest) — 74 casos sobre consulta de catálogo,
+  métricas do painel e resumo de avaliações
+- [x] Testes E2E (Playwright) — 122 casos em desktop e mobile, cobrindo
+  caminho de compra, filtros, busca, favoritos, avaliações e painel
 - [x] Auditoria de acessibilidade WCAG 2.1 AA — axe-core em 25 rotas × 2
   viewports, zero violações; ver [relatório](qualidade/acessibilidade.md)
 - [x] Auditoria de performance e SEO — ver [relatório](qualidade/performance-seo.md).
