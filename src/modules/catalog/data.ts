@@ -6,6 +6,7 @@ import type {
   BenefitItem,
 } from "./types";
 import { catalog, productDetails, defaultDetail, PHOTO } from "./catalog-seed";
+import { getReviewSummary } from "@/modules/reviews/data";
 
 /**
  * CAMADA DE DADOS — FASE 1
@@ -78,30 +79,51 @@ function withDiscount(item: ProductListItem): ProductListItem {
   };
 }
 
+/**
+ * Preenche a nota do produto a partir das avaliações.
+ *
+ * A nota é DERIVADA, nunca afirmada no seed: assim é impossível o card dizer
+ * 4,7 enquanto a página de produto lista comentários que dão 4,2. Enquanto não
+ * houver avaliação, `rating` fica indefinido e a estrela não aparece — que é o
+ * estado real de uma loja que está abrindo.
+ */
+async function withRating(item: ProductListItem): Promise<ProductListItem> {
+  const resumo = await getReviewSummary(item.slug);
+  if (!resumo) return item;
+  return { ...item, rating: { average: resumo.media, count: resumo.total } };
+}
+
 export async function getAllProducts(): Promise<ProductListItem[]> {
-  return catalog.map(withDiscount);
+  return Promise.all(catalog.map(withDiscount).map(withRating));
 }
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductListItem[]> {
-  return catalog.slice(0, limit).map(withDiscount);
+  return Promise.all(catalog.slice(0, limit).map(withDiscount).map(withRating));
 }
 
 export async function getPromotionalProducts(limit = 12): Promise<ProductListItem[]> {
-  return catalog
-    .filter((p) => p.promotionalPrice !== undefined)
-    .slice(0, limit)
-    .map(withDiscount);
+  return Promise.all(
+    catalog
+      .filter((p) => p.promotionalPrice !== undefined)
+      .slice(0, limit)
+      .map(withDiscount)
+      .map(withRating),
+  );
 }
 
 export async function getProductsByCategory(slug: string): Promise<ProductListItem[]> {
-  return catalog.filter((p) => p.categorySlug === slug).map(withDiscount);
+  return Promise.all(
+    catalog.filter((p) => p.categorySlug === slug).map(withDiscount).map(withRating),
+  );
 }
 
 export async function getProductsByBrand(slug: string): Promise<ProductListItem[]> {
-  return catalog.filter((p) => p.brandSlug === slug).map(withDiscount);
+  return Promise.all(
+    catalog.filter((p) => p.brandSlug === slug).map(withDiscount).map(withRating),
+  );
 }
 
-/** Mesma categoria, exclui o próprio produto, melhores avaliados primeiro. */
+/** Mesma categoria, exclui o próprio produto, em estoque primeiro. */
 export async function getRelatedProducts(
   slug: string,
   limit = 4,
@@ -109,11 +131,17 @@ export async function getRelatedProducts(
   const current = catalog.find((p) => p.slug === slug);
   if (!current) return [];
 
-  return catalog
+  const mesmos = catalog
     .filter((p) => p.slug !== slug && p.categorySlug === current.categorySlug)
-    .sort((a, b) => (b.rating?.average ?? 0) - (a.rating?.average ?? 0))
+    // Ordenar por nota deixou de fazer sentido: sem avaliação todos empatam e
+    // o resultado vira ordem de inserção disfarçada de ranking. Estoque é o
+    // critério que ainda diz algo ao cliente — não adianta sugerir o que ele
+    // não pode comprar.
+    .sort((a, b) => Number(b.inStock) - Number(a.inStock))
     .slice(0, limit)
     .map(withDiscount);
+
+  return Promise.all(mesmos.map(withRating));
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
@@ -145,7 +173,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
         ];
 
   return {
-    ...withDiscount(base),
+    ...(await withRating(withDiscount(base))),
     description: detail.description,
     images: [base.image, ...extraImages],
     variants,

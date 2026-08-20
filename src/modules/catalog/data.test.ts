@@ -118,3 +118,34 @@ describe("consultas por categoria e marca", () => {
     expect(await getBrandBySlug("nao-existe")).toBeNull();
   });
 });
+
+describe("nota derivada de avaliações", () => {
+  it("nenhum produto afirma nota, porque não há avaliação", async () => {
+    // Enquanto o seed de avaliações estiver vazio, nenhum card pode exibir
+    // estrela. Se alguém reintroduzir `rating` no catalog-seed, isto quebra.
+    const produtos = await getAllProducts();
+    expect(produtos.length).toBeGreaterThan(0);
+    expect(produtos.every((p) => p.rating === undefined)).toBe(true);
+  });
+
+  it("relacionados continuam vindo da mesma categoria mesmo sem nota", async () => {
+    // A ordenação por nota deixou de existir; o critério não pode ter virado
+    // ordem arbitrária que devolve produto de outra categoria.
+    const relacionados = await getRelatedProducts("deo-parfum-essencia-ambar");
+    expect(relacionados.length).toBeGreaterThan(0);
+    expect(relacionados.every((p) => p.categorySlug === "perfumes")).toBe(true);
+    expect(
+      relacionados.every((p) => p.slug !== "deo-parfum-essencia-ambar"),
+    ).toBe(true);
+  });
+
+  it("relacionados em estoque aparecem antes dos esgotados", async () => {
+    const relacionados = await getRelatedProducts("deo-parfum-essencia-ambar", 10);
+    const primeiroEsgotado = relacionados.findIndex((p) => !p.inStock);
+    if (primeiroEsgotado !== -1) {
+      expect(relacionados.slice(primeiroEsgotado).every((p) => !p.inStock)).toBe(
+        true,
+      );
+    }
+  });
+});
