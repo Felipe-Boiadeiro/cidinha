@@ -16,12 +16,10 @@ export default function EntregaPage() {
       breadcrumbLabel="Prazos e entrega"
       notice="Este texto é provisório e ainda precisa de validação jurídica antes da loja entrar no ar. Ele descreve a intenção da Cidinha, não um documento legal definitivo."
     >
-      <h2>Frete grátis</h2>
+      <h2>Valor do frete</h2>
       <p>
-        Pedidos acima de <strong>R$199</strong> têm frete grátis para todo o
-        Brasil. Abaixo desse valor, o frete é calculado no carrinho a partir do
-        seu CEP, com as opções de prazo e preço das transportadoras
-        disponíveis.
+        O frete é calculado no carrinho a partir do seu CEP, com as opções de
+        prazo e preço das transportadoras disponíveis para o seu endereço.
       </p>
 
       <h2>Prazo de postagem</h2>

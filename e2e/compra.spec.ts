@@ -41,7 +41,7 @@ test("visitante navega da Home até a página de produto", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("página de produto expõe preço, parcelamento e trilha de navegação", async ({
+test("página de produto expõe preço e trilha de navegação", async ({
   page,
 }) => {
   await page.goto("/produto/deo-parfum-essencia-ambar");
@@ -50,12 +50,11 @@ test("página de produto expõe preço, parcelamento e trilha de navegação", a
     "Deo Parfum Essência Âmbar",
   );
 
-  // Preço e parcelamento — informação comercial central.
-  // Escopado no <main>: a barra promocional do topo também cita "R$199",
-  // e no mobile esse trecho está oculto.
+  // Preço — informação comercial central. O parcelamento que este caso
+  // cobria saiu do site a pedido da dona; a ausência dele agora é travada
+  // por `promessas.spec.ts`, e afirmá-la aqui de novo seria redundante.
   const conteudo = page.locator("main");
   await expect(conteudo.getByText(/R\$\s?\d/).first()).toBeVisible();
-  await expect(conteudo.getByText(/sem juros/i).first()).toBeVisible();
 
   const trilha = page.getByRole("navigation", { name: /trilha/i });
   await expect(trilha).toBeVisible();

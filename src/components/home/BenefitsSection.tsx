@@ -2,7 +2,11 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { benefits } from "@/modules/catalog/data";
 
 /**
- * Barra de confiança — 4 benefícios.
+ * Barra de confiança — 3 benefícios.
+ *
+ * Eram 4 até "Frete grátis acima de R$199" sair: a loja não oferece frete
+ * grátis. Com 3 itens, o mobile passa a uma coluna só em vez de manter uma
+ * grade de 2 com um item órfão embaixo.
  *
  * Na referência este bloco é um card claro que se sobrepõe à base do hero,
  * criando profundidade. Mantemos esse princípio em telas grandes; em mobile
@@ -15,7 +19,7 @@ export function BenefitsSection() {
       <div className="container-brand">
         {/* relative z-10: o hero é posicionado, então sem contexto de empilhamento
             próprio este card ficaria por baixo dele ao sobrepor em desktop. */}
-        <ul className="relative z-10 grid grid-cols-2 gap-x-4 gap-y-6 rounded-lg bg-surface-raised px-5 py-7 shadow-card sm:gap-x-8 lg:-mt-12 lg:grid-cols-4 lg:px-10 lg:py-8">
+        <ul className="relative z-10 grid gap-x-4 gap-y-6 rounded-lg bg-surface-raised px-5 py-7 shadow-card sm:grid-cols-3 sm:gap-x-8 lg:-mt-12 lg:px-10 lg:py-8">
           {benefits.map((benefit, index) => (
             <li
               key={benefit.title}

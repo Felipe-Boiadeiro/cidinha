@@ -24,4 +24,4 @@ export const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
 export const SITE_NAME = "Cidinha Multimarcas";
 
 export const SITE_DESCRIPTION =
-  "As melhores marcas de beleza e autocuidado, selecionadas com carinho para realçar sua beleza todos os dias. Frete grátis acima de R$199 para todo o Brasil.";
+  "As melhores marcas de beleza e autocuidado, selecionadas com carinho para realçar sua beleza todos os dias. Enviamos para todo o Brasil.";

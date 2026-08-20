@@ -101,8 +101,6 @@ export interface ProductListItem {
   /** Percentual inteiro de desconto, quando há preço promocional. */
   discountPercentage?: number;
   variantLabel: string;
-  /** Número de parcelas sem juros aplicável ao item. */
-  installments: number;
   rating?: { average: number; count: number };
   badge?: ProductBadge;
   inStock: boolean;

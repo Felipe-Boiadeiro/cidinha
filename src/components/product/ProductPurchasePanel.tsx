@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
-import { formatPrice, storeSettings } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/data";
 import { cn } from "@/lib/cn";
 import type { ProductDetail } from "@/modules/catalog/types";
 import { whatsappUrl } from "@/lib/contato";
@@ -28,7 +28,6 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
 
   const variant = product.variants[selected];
   const price = variant.promotionalPrice ?? variant.price;
-  const installments = storeSettings.maxInstallments;
   const discount = variant.promotionalPrice
     ? Math.round(((variant.price - variant.promotionalPrice) / variant.price) * 100)
     : null;
@@ -58,7 +57,6 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
           {formatPrice(price)}
         </p>
         <p className="mt-1 text-sm text-ink-muted">
-          ou {installments}x de {formatPrice(price / installments)} sem juros
         </p>
       </div>
 

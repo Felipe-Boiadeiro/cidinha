@@ -61,7 +61,7 @@ export default function SobrePage() {
 
       <h2>Compra segura</h2>
       <p>
-        Enviamos para todo o Brasil, com frete grátis acima de R$199. Seus
+        Enviamos para todo o Brasil. Seus
         dados trafegam criptografados e não são compartilhados com terceiros
         além do necessário para entregar o seu pedido.
       </p>

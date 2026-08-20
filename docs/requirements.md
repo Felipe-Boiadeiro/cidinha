@@ -34,7 +34,7 @@
 | RF15 | Cálculo de frete por CEP com múltiplas transportadoras | [SDD §4](sdd.md#4-carrinho-e-checkout), [ADR-006](architecture/decisions.md#adr-006-cálculo-e-contratação-de-frete) |
 | RF16 | Aplicação automática de frete grátis acima de valor configurável | [SDD §4](sdd.md#4-carrinho-e-checkout), [Domain Model — StoreSettings](domain/domain-model.md#storesettings) |
 | RF17 | Aplicação de cupom de desconto (percentual ou fixo) | [SDD §4](sdd.md#4-carrinho-e-checkout), [Domain Model — Coupon](domain/domain-model.md#coupon) |
-| RF18 | Pagamento via Pix, boleto ou cartão parcelado | [SDD §4](sdd.md#4-carrinho-e-checkout), [ADR-005](architecture/decisions.md#adr-005-gateway-de-pagamento) |
+| RF18 | Pagamento via Pix, boleto ou cartão **à vista** — a dona confirmou em 2026-08-20 que a loja não oferece parcelamento | [SDD §4](sdd.md#4-carrinho-e-checkout), [ADR-005](architecture/decisions.md#adr-005-gateway-de-pagamento) |
 | RF19 | Nova tentativa de pagamento em caso de recusa, sem perda dos dados já preenchidos | [SDD §4](sdd.md#4-carrinho-e-checkout), [Domain Model — Payment](domain/domain-model.md#payment) |
 | RF20 | Acompanhamento de status do pedido (`pending_payment → paid → processing → shipped → delivered`, com `canceled`/`refunded`) | [SDD §4](sdd.md#estados-do-pedido) |
 | RF21 | E-mail de confirmação de pedido | [SDD §4](sdd.md#4-carrinho-e-checkout), [SDD §16](sdd.md#16-integrações-futuras) |

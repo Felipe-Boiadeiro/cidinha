@@ -38,7 +38,6 @@ export function ProductCard({ product, priority }: ProductCardProps) {
   const [cartState, setCartState] = useState<CartState>("idle");
 
   const currentPrice = product.promotionalPrice ?? product.price;
-  const installmentValue = currentPrice / product.installments;
 
   async function handleAddToCart() {
     if (!product.inStock || cartState !== "idle") return;
@@ -146,11 +145,6 @@ export function ProductCard({ product, priority }: ProductCardProps) {
 
           <p className="mt-1 font-display text-xl text-brand-primary sm:text-2xl">
             {formatPrice(currentPrice)}
-          </p>
-
-          <p className="mt-0.5 text-xs text-ink-muted">
-            ou {product.installments}x de {formatPrice(installmentValue)} sem
-            juros
           </p>
         </div>
 

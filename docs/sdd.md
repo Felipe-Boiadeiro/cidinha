@@ -34,8 +34,10 @@ na comunicação da marca.
 Inferido da direção visual e de comunicação (feminina sem ser infantil,
 premium mas acessível, tom de cuidado pessoal): consumidoras de produtos de
 beleza e autocuidado que valorizam curadoria de marca e atendimento
-próximo, dispostas a pagar por qualidade mas sensíveis a condições de
-pagamento acessíveis (parcelamento, frete grátis). Faixa etária e renda
+próximo, dispostas a pagar por qualidade. A caracterização original citava
+"condições de pagamento acessíveis (parcelamento, frete grátis)" — ambos
+foram descartados pela dona em 2026-08-20: a loja não oferece nenhum dos
+dois, então isso não é alavanca de conversão aqui. Faixa etária e renda
 exatas não estão definidas nos materiais — `TBD`, ver
 [Open Questions](open-questions.md).
 

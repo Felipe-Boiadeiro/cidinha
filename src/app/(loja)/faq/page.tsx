@@ -16,11 +16,11 @@ const PERGUNTAS = [
   },
   {
     q: "Quais formas de pagamento vocês aceitam?",
-    a: "Pix, boleto e cartão de crédito, com parcelamento em até 6x sem juros. O Pix costuma ser confirmado na hora.",
+    a: "Pix, boleto e cartão de crédito. O Pix costuma ser confirmado na hora.",
   },
   {
     q: "Quando o frete é grátis?",
-    a: "Em pedidos acima de R$199 para todo o Brasil. Abaixo disso, o valor aparece no carrinho depois que você informa o CEP.",
+    a: "O valor do frete aparece no carrinho depois que você informa o CEP, com as opções de prazo e preço das transportadoras disponíveis.",
   },
   {
     q: "Em quanto tempo meu pedido chega?",

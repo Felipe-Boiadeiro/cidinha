@@ -1,15 +1,26 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { PROMO_IMAGE, storeSettings } from "@/modules/catalog/data";
+import { PROMO_IMAGE } from "@/modules/catalog/data";
+import { whatsappUrl } from "@/lib/contato";
 
 /**
- * Faixa de promoção — único bloco da Home em fundo vinho.
+ * Faixa editorial — único bloco da Home em fundo vinho.
  *
- * Serve como pausa visual entre duas seções claras e concentra a oferta
- * comercial (cupom de boas-vindas). Texto creme sobre vinho mede 11.12:1.
+ * Serve como pausa visual entre duas seções claras. Texto creme sobre vinho
+ * mede 11.12:1.
+ *
+ * ANTES era a "oferta de boas-vindas": 10% na primeira compra com o cupom
+ * BEMVINDA10. A dona confirmou que esse cupom não existe, então a seção
+ * inteira era uma promessa que a loja não honraria no carrinho. O bloco foi
+ * mantido pelo papel que cumpre no ritmo da página, e o conteúdo trocado por
+ * algo que é verdade: a curadoria e o atendimento direto.
  */
 export function PromotionBanner() {
+  const whatsapp = whatsappUrl(
+    "Olá! Vim pelo site e gostaria de ajuda para escolher.",
+  );
+
   return (
     <section aria-labelledby="promo-titulo" className="container-brand py-6">
       <div className="relative overflow-hidden rounded-xl bg-brand-primary">
@@ -18,35 +29,35 @@ export function PromotionBanner() {
           <div className="px-6 py-12 sm:px-10 lg:py-16 xl:px-16">
             <p className="flex items-center gap-2.5 text-brand-accent">
               <Icon name="sparkle" size={11} />
-              <span className="text-eyebrow">Oferta de boas-vindas</span>
+              <span className="text-eyebrow">Escolhido a dedo</span>
             </p>
 
             <h2
               id="promo-titulo"
               className="mt-4 text-3xl text-ink-inverse sm:text-4xl"
             >
-              {storeSettings.welcomeDiscountPercentage}% de desconto
+              Na dúvida,
               <br />
               <em className="font-normal italic text-brand-accent">
-                na sua primeira compra
+                a gente ajuda a escolher
               </em>
             </h2>
 
             <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-inverse/80 sm:text-base">
-              Use o cupom abaixo no carrinho e comece a cuidar de você com
-              quem escolhe cada produto a dedo.
+              Conta o que você procura e a gente indica o produto certo para o
+              seu caso — sem empurrar o que não faz sentido.
             </p>
 
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <p className="inline-flex items-center gap-3 self-start rounded-sm border border-dashed border-brand-accent px-5 py-3">
-                <Icon name="seal" size={18} className="text-brand-accent" />
-                <span className="font-display text-xl tracking-[0.14em] text-ink-inverse">
-                  {storeSettings.welcomeCoupon}
-                </span>
-              </p>
-              <Button href="/promocoes" variant="secondary" size="lg">
-                Ver promoções
-                <Icon name="arrow-right" size={18} />
+              {whatsapp && (
+                <Button href={whatsapp} variant="secondary" size="lg">
+                  <Icon name="whatsapp" size={18} />
+                  Falar no WhatsApp
+                </Button>
+              )}
+              <Button href="/catalogo" variant="link" size="lg">
+                <span className="text-ink-inverse">Ver o catálogo</span>
+                <Icon name="arrow-right" size={18} className="text-brand-accent" />
               </Button>
             </div>
           </div>

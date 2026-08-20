@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { HERO_IMAGE, storeSettings } from "@/modules/catalog/data";
+import { HERO_IMAGE } from "@/modules/catalog/data";
 import { whatsappUrl } from "@/lib/contato";
 
 /**
@@ -10,7 +10,7 @@ import { whatsappUrl } from "@/lib/contato";
  * Direção extraída de design/Home.jpg — não é cópia literal: mantém os
  * princípios de composição (divisão assimétrica, título editorial serifado
  * com segunda linha em itálico, imagem sangrando à direita, arco como moldura
- * do produto, selo de parcelamento) com execução própria.
+ * do produto) com execução própria.
  *
  * Mobile: coluna única com o texto primeiro — a imagem não é o layout de
  * desktop encolhido.
@@ -99,20 +99,6 @@ export function Hero() {
               sizes="(max-width: 1024px) 100vw, 55vw"
               className="rounded-t-[14rem] object-cover object-center"
             />
-          </div>
-
-          {/* Selo de parcelamento */}
-          <div className="absolute right-2 top-4 flex size-24 flex-col items-center justify-center rounded-full bg-brand-tertiary text-center text-ink-inverse shadow-card sm:right-6 sm:size-28 lg:right-0">
-            <Icon name="leaf" size={14} className="opacity-80" />
-            <span className="mt-1 text-[0.5rem] font-semibold uppercase tracking-[0.14em]">
-              Parcele em até
-            </span>
-            <span className="font-display text-2xl leading-none">
-              {storeSettings.maxInstallments}x
-            </span>
-            <span className="text-[0.5rem] font-semibold uppercase tracking-[0.14em]">
-              Sem juros
-            </span>
           </div>
         </div>
       </div>

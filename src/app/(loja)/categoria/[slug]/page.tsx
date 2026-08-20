@@ -47,7 +47,7 @@ export async function generateMetadata({
 
   return {
     title: category.name,
-    description: `${category.name} na Cidinha Multimarcas: seleção de produtos originais das melhores marcas, com frete grátis acima de R$199.`,
+    description: `${category.name} na Cidinha Multimarcas: seleção de produtos originais das melhores marcas, com envio para todo o Brasil.`,
     alternates: { canonical: `/categoria/${category.slug}` },
   };
 }

@@ -202,7 +202,6 @@ export async function getBrandBySlug(slug: string): Promise<Brand | null> {
 // ---------------------------------------------------------------------------
 
 export const benefits: BenefitItem[] = [
-  { iconKey: "truck", title: "Frete grátis", description: "acima de R$199" },
   { iconKey: "package", title: "Envio rápido", description: "para todo o Brasil" },
   { iconKey: "seal", title: "Produtos originais", description: "das melhores marcas" },
   { iconKey: "shield", title: "Compra segura", description: "seus dados protegidos" },
@@ -218,12 +217,20 @@ export const benefits: BenefitItem[] = [
  * Agora vêm de variável de ambiente, em `src/lib/contato.ts`, e a interface
  * esconde o canal que não estiver configurado. Ver `.env.example`.
  */
-export const storeSettings = {
-  freeShippingThreshold: 199,
-  welcomeCoupon: "BEMVINDA10",
-  welcomeDiscountPercentage: 10,
-  maxInstallments: 6,
-} as const;
+/*
+ * `storeSettings` foi removido por inteiro.
+ *
+ * Continha `freeShippingThreshold` (R$199), `maxInstallments` (6x sem juros)
+ * e o cupom `BEMVINDA10` com 10% na primeira compra. A dona confirmou que a
+ * loja não oferece nenhum dos três — eram promessas comerciais exibidas na
+ * home, no card de produto e nas páginas institucionais, e promessa que a
+ * loja não honra no carrinho é pior que ausência de promessa.
+ *
+ * Sem esses três campos não sobrou configuração nenhuma, então o objeto
+ * deixou de existir em vez de ficar vazio. A ausência é travada por
+ * `e2e/promessas.spec.ts`; se ela passar a oferecer algum deles, é para
+ * apagar o caso de teste correspondente de propósito.
+ */
 
 /** Formata valores em Real brasileiro. */
 export function formatPrice(value: number): string {

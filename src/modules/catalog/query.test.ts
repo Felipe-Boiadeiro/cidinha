@@ -18,7 +18,6 @@ const make = (
   image: { url: "/x.jpg", altText: "x" },
   price: 100,
   variantLabel: "50ml",
-  installments: 6,
   inStock: true,
   ...o,
 });

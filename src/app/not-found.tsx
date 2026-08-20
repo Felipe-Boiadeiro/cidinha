@@ -1,4 +1,3 @@
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { NotFoundContent } from "@/components/institucional/NotFoundContent";
@@ -14,7 +13,6 @@ import { NotFoundContent } from "@/components/institucional/NotFoundContent";
 export default function NotFound() {
   return (
     <>
-      <AnnouncementBar />
       <Header />
       <main id="conteudo" className="flex-1">
         <NotFoundContent />
