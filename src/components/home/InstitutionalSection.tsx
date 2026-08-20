@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { EDITORIAL_IMAGE, storeSettings } from "@/modules/catalog/data";
+import { EDITORIAL_IMAGE } from "@/modules/catalog/data";
+import { whatsappUrl } from "@/lib/contato";
 
 /**
  * Bloco institucional — traduz os selos da identidade ("Escolhido com
@@ -29,9 +30,7 @@ const PILLARS = [
 ];
 
 export function InstitutionalSection() {
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
-    "Olá! Gostaria de uma indicação de produto.",
-  )}`;
+  const whatsapp = whatsappUrl("Olá! Gostaria de uma indicação de produto.");
 
   return (
     <section
@@ -92,10 +91,12 @@ export function InstitutionalSection() {
             <Button href="/sobre" variant="outline" size="lg">
               Conheça a Cidinha
             </Button>
-            <Button href={whatsappUrl} variant="link">
-              <Icon name="whatsapp" size={18} className="text-brand-accent" />
-              Falar no WhatsApp
-            </Button>
+            {whatsapp && (
+              <Button href={whatsapp} variant="link">
+                <Icon name="whatsapp" size={18} className="text-brand-accent" />
+                Falar no WhatsApp
+              </Button>
+            )}
           </div>
         </div>
       </div>

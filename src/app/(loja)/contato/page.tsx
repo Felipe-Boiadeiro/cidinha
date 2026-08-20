@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InstitutionalShell } from "@/components/institucional/PageShell";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { storeSettings } from "@/modules/catalog/data";
+import { whatsappUrl, SUPPORT_EMAIL, INSTAGRAM_HANDLE } from "@/lib/contato";
 
 export const metadata: Metadata = {
   title: "Fale conosco",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function ContatoPage() {
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}`;
+  const whatsapp = whatsappUrl();
 
   return (
     <InstitutionalShell
@@ -21,44 +21,62 @@ export default function ContatoPage() {
       description="Dúvida sobre um produto, um pedido ou uma troca? A gente responde."
       breadcrumbLabel="Contato"
     >
-      <p>
-        O canal mais rápido é o WhatsApp — é por lá que atendemos no dia a dia
-        e onde conseguimos indicar produto de verdade, olhando o seu caso.
-      </p>
+      {whatsapp && (
+        <p>
+          O canal mais rápido é o WhatsApp — é por lá que atendemos no dia a
+          dia e onde conseguimos indicar produto de verdade, olhando o seu
+          caso.
+        </p>
+      )}
 
       <div className="not-prose my-8 flex flex-col gap-3 sm:flex-row">
-        <Button href={whatsappUrl} size="lg">
-          <Icon name="whatsapp" size={18} />
-          Chamar no WhatsApp
-        </Button>
-        <Button href={`mailto:${storeSettings.supportEmail}`} variant="outline" size="lg">
-          <Icon name="mail" size={18} />
-          Enviar e-mail
-        </Button>
+        {whatsapp && (
+          <Button href={whatsapp} size="lg">
+            <Icon name="whatsapp" size={18} />
+            Chamar no WhatsApp
+          </Button>
+        )}
+        {SUPPORT_EMAIL && (
+          <Button href={`mailto:${SUPPORT_EMAIL}`} variant="outline" size="lg">
+            <Icon name="mail" size={18} />
+            Enviar e-mail
+          </Button>
+        )}
       </div>
 
       <h2>Canais</h2>
-      <ul>
-        <li>
-          <strong>WhatsApp:</strong> atendimento e indicação de produtos
-        </li>
-        <li>
-          <strong>E-mail:</strong>{" "}
-          <a href={`mailto:${storeSettings.supportEmail}`}>
-            {storeSettings.supportEmail}
-          </a>
-        </li>
-        <li>
-          <strong>Instagram:</strong>{" "}
-          <a
-            href={`https://instagram.com/${storeSettings.instagramHandle}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            @{storeSettings.instagramHandle}
-          </a>
-        </li>
-      </ul>
+      {whatsapp || SUPPORT_EMAIL || INSTAGRAM_HANDLE ? (
+        <ul>
+          {whatsapp && (
+            <li>
+              <strong>WhatsApp:</strong> atendimento e indicação de produtos
+            </li>
+          )}
+          {SUPPORT_EMAIL && (
+            <li>
+              <strong>E-mail:</strong>{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+            </li>
+          )}
+          {INSTAGRAM_HANDLE && (
+            <li>
+              <strong>Instagram:</strong>{" "}
+              <a
+                href={`https://instagram.com/${INSTAGRAM_HANDLE}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @{INSTAGRAM_HANDLE}
+              </a>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p>
+          Os canais de atendimento ainda estão sendo configurados e aparecem
+          aqui assim que forem definidos.
+        </p>
+      )}
 
       <h2>Sobre o seu pedido</h2>
       <p>

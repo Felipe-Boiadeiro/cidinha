@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
-import { storeSettings } from "@/modules/catalog/data";
+import { whatsappUrl, SUPPORT_EMAIL, INSTAGRAM_HANDLE } from "@/lib/contato";
 
 /**
  * Rodapé.
@@ -49,7 +49,7 @@ const PAYMENT_METHODS = ["Pix", "Boleto", "Visa", "Mastercard", "Elo", "Hipercar
 
 export function Footer() {
   const year = new Date().getFullYear();
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}`;
+  const whatsapp = whatsappUrl();
 
   return (
     <footer className="mt-auto bg-brand-primary text-ink-inverse">
@@ -70,49 +70,57 @@ export function Footer() {
             </p>
 
             <ul className="mt-6 space-y-3 text-sm">
-              <li>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-3 text-ink-inverse/85 transition-colors hover:text-brand-accent"
-                >
-                  <Icon name="whatsapp" size={18} className="text-brand-accent" />
-                  Atendimento pelo WhatsApp
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${storeSettings.supportEmail}`}
-                  className="inline-flex min-h-11 items-center gap-3 text-ink-inverse/85 transition-colors hover:text-brand-accent"
-                >
-                  <Icon name="mail" size={18} className="text-brand-accent" />
-                  {storeSettings.supportEmail}
-                </a>
-              </li>
+              {whatsapp && (
+                <li>
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-3 text-ink-inverse/85 transition-colors hover:text-brand-accent"
+                  >
+                    <Icon name="whatsapp" size={18} className="text-brand-accent" />
+                    Atendimento pelo WhatsApp
+                  </a>
+                </li>
+              )}
+              {SUPPORT_EMAIL && (
+                <li>
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    className="inline-flex min-h-11 items-center gap-3 text-ink-inverse/85 transition-colors hover:text-brand-accent"
+                  >
+                    <Icon name="mail" size={18} className="text-brand-accent" />
+                    {SUPPORT_EMAIL}
+                  </a>
+                </li>
+              )}
             </ul>
 
             <ul className="mt-4 flex items-center gap-1">
-              <li>
-                <a
-                  href={`https://instagram.com/${storeSettings.instagramHandle}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-ink-inverse/10"
-                >
-                  <Icon name="instagram" size={20} title="Instagram da Cidinha" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-ink-inverse/10"
-                >
-                  <Icon name="whatsapp" size={20} title="WhatsApp da Cidinha" />
-                </a>
-              </li>
+              {INSTAGRAM_HANDLE && (
+                <li>
+                  <a
+                    href={`https://instagram.com/${INSTAGRAM_HANDLE}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-ink-inverse/10"
+                  >
+                    <Icon name="instagram" size={20} title="Instagram da Cidinha" />
+                  </a>
+                </li>
+              )}
+              {whatsapp && (
+                <li>
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-ink-inverse/10"
+                  >
+                    <Icon name="whatsapp" size={20} title="WhatsApp da Cidinha" />
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 

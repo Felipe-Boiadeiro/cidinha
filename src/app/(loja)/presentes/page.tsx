@@ -4,8 +4,9 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "@/components/home/ProductGrid";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { getAllProducts, storeSettings } from "@/modules/catalog/data";
+import { getAllProducts } from "@/modules/catalog/data";
 import { applyCatalogQuery } from "@/modules/catalog/query";
+import { whatsappUrl } from "@/lib/contato";
 
 export const metadata: Metadata = {
   title: "Presentes",
@@ -43,9 +44,7 @@ const FAIXAS = [
 
 export default async function PresentesPage() {
   const all = await getAllProducts();
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
-    "Olá! Preciso de ajuda para escolher um presente.",
-  )}`;
+  const whatsapp = whatsappUrl("Olá! Preciso de ajuda para escolher um presente.");
 
   return (
     <div className="container-brand py-8 lg:py-12">
@@ -99,10 +98,16 @@ export default async function PresentesPage() {
           Conta pra gente para quem é e a gente ajuda a montar o presente
           certo — sem empurrar o que não faz sentido.
         </p>
-        <Button href={whatsappUrl} variant="outline-accent" size="lg" className="mt-6">
-          <Icon name="whatsapp" size={18} className="text-brand-accent" />
-          Pedir ajuda no WhatsApp
-        </Button>
+        {whatsapp ? (
+          <Button href={whatsapp} variant="outline-accent" size="lg" className="mt-6">
+            <Icon name="whatsapp" size={18} className="text-brand-accent" />
+            Pedir ajuda no WhatsApp
+          </Button>
+        ) : (
+          <Button href="/contato" variant="outline-accent" size="lg" className="mt-6">
+            Pedir ajuda
+          </Button>
+        )}
       </div>
     </div>
   );

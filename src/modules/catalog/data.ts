@@ -208,14 +208,21 @@ export const benefits: BenefitItem[] = [
   { iconKey: "shield", title: "Compra segura", description: "seus dados protegidos" },
 ];
 
+/**
+ * Os canais de contato NÃO ficam aqui.
+ *
+ * Estavam — com número de WhatsApp, Instagram e e-mail inventados, servidos ao
+ * vivo no botão principal da home, no rodapé de toda página e no botão de
+ * compra de cada produto. Quem clicasse não chegava a lugar nenhum.
+ *
+ * Agora vêm de variável de ambiente, em `src/lib/contato.ts`, e a interface
+ * esconde o canal que não estiver configurado. Ver `.env.example`.
+ */
 export const storeSettings = {
   freeShippingThreshold: 199,
   welcomeCoupon: "BEMVINDA10",
   welcomeDiscountPercentage: 10,
   maxInstallments: 6,
-  whatsappNumber: "5500000000000",
-  instagramHandle: "cidinhamultimarcas",
-  supportEmail: "contato@cidinhamultimarcas.com.br",
 } as const;
 
 /** Formata valores em Real brasileiro. */

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { HERO_IMAGE, storeSettings } from "@/modules/catalog/data";
+import { whatsappUrl } from "@/lib/contato";
 
 /**
  * Hero da Home.
@@ -15,9 +16,11 @@ import { HERO_IMAGE, storeSettings } from "@/modules/catalog/data";
  * desktop encolhido.
  */
 export function Hero() {
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
+  // Sem número configurado o botão leva a /contato, que reúne os canais que
+  // de fato existem. Um link para número inexistente é pior que caminho algum.
+  const whatsapp = whatsappUrl(
     "Olá! Vim pelo site da Cidinha e gostaria de ajuda para escolher um produto.",
-  )}`;
+  );
 
   return (
     <section
@@ -67,10 +70,16 @@ export function Hero() {
               Comprar agora
               <Icon name="arrow-right" size={18} />
             </Button>
-            <Button href={whatsappUrl} variant="outline-accent" size="lg">
-              <Icon name="whatsapp" size={18} className="text-brand-accent" />
-              Comprar pelo WhatsApp
-            </Button>
+            {whatsapp ? (
+              <Button href={whatsapp} variant="outline-accent" size="lg">
+                <Icon name="whatsapp" size={18} className="text-brand-accent" />
+                Comprar pelo WhatsApp
+              </Button>
+            ) : (
+              <Button href="/contato" variant="outline-accent" size="lg">
+                Falar com a loja
+              </Button>
+            )}
           </div>
         </div>
 

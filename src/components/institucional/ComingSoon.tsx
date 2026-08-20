@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { storeSettings } from "@/modules/catalog/data";
+import { whatsappUrl } from "@/lib/contato";
 
 /**
  * Estado "em breve" para etapas que ainda não existem (carrinho, conta).
@@ -20,9 +20,9 @@ export function ComingSoon({
   description: string;
   phase: string;
 }) {
-  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
+  const whatsapp = whatsappUrl(
     "Olá! Vi um produto no site e gostaria de finalizar a compra por aqui.",
-  )}`;
+  );
 
   return (
     <div className="container-brand flex flex-col items-center py-20 text-center lg:py-28">
@@ -46,10 +46,16 @@ export function ComingSoon({
       </p>
 
       <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-        <Button href={whatsappUrl} size="lg">
-          <Icon name="whatsapp" size={18} />
-          Comprar pelo WhatsApp
-        </Button>
+        {whatsapp ? (
+          <Button href={whatsapp} size="lg">
+            <Icon name="whatsapp" size={18} />
+            Comprar pelo WhatsApp
+          </Button>
+        ) : (
+          <Button href="/contato" size="lg">
+            Falar com a loja
+          </Button>
+        )}
         <Button href="/catalogo" variant="outline" size="lg">
           Continuar navegando
         </Button>

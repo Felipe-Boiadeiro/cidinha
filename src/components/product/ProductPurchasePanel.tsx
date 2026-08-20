@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { formatPrice, storeSettings } from "@/modules/catalog/data";
 import { cn } from "@/lib/cn";
 import type { ProductDetail } from "@/modules/catalog/types";
+import { whatsappUrl } from "@/lib/contato";
 
 /**
  * Painel de compra: variação, preço e ação.
@@ -135,17 +136,23 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
         )}
       </button>
 
-      <a
-        href={`https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
-          `Olá! Tenho interesse no produto ${product.name} (${variant.label}).`,
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 flex min-h-12 w-full items-center justify-center gap-2.5 rounded-sm border border-brand-accent px-6 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary transition-colors hover:bg-brand-accent"
-      >
-        <Icon name="whatsapp" size={17} className="text-brand-accent" />
-        Comprar pelo WhatsApp
-      </a>
+      {whatsappUrl(
+        `Olá! Tenho interesse no produto ${product.name} (${variant.label}).`,
+      ) && (
+        <a
+          href={
+            whatsappUrl(
+              `Olá! Tenho interesse no produto ${product.name} (${variant.label}).`,
+            )!
+          }
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2.5 rounded-sm border border-brand-accent px-6 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary transition-colors hover:bg-brand-accent"
+        >
+          <Icon name="whatsapp" size={17} className="text-brand-accent" />
+          Comprar pelo WhatsApp
+        </a>
+      )}
     </div>
   );
 }
