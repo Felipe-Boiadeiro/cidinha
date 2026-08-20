@@ -18,7 +18,7 @@
 const whatsappBruto = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
 
 /** Aceita apenas um número plausível — evita reintroduzir um placeholder. */
-function whatsappValido(valor: string): boolean {
+export function whatsappValido(valor: string): boolean {
   if (!/^\d{12,13}$/.test(valor)) return false;
   // Um número real não é uma sequência do mesmo dígito repetido.
   return !/^55(\d)\1+$/.test(valor);
