@@ -129,8 +129,14 @@
   CLS 0.000; LCP ainda 139ms acima da meta por causa das imagens em domínio
   de terceiros, que saem na Fase 2 (ADR-007)
 - [ ] Testes de integração de checkout e pagamento — dependem da Fase 3
-- [ ] Revisão de segurança ([SDD §15](sdd.md#15-segurança)) — faz sentido
-  depois que houver autenticação e dados pessoais em trânsito
+- [x] Revisão de segurança da superfície atual — ver
+  [relatório](qualidade/seguranca.md). Corrigidos: ausência de cabeçalhos de
+  segurança (CSP, nosniff, Referrer-Policy, X-Frame-Options,
+  Permissions-Policy) e JSON-LD serializado sem escape. `npm audit`: 0
+  vulnerabilidades
+- [ ] Revisão de segurança da Fase 2 — RBAC, sessão, CSRF, rate limiting,
+  validação de schema e CSP estrita com nonce só existem depois da
+  autenticação e do banco
 - [ ] Observabilidade em produção (Sentry, Vercel Analytics, logs estruturados)
 
 ---
