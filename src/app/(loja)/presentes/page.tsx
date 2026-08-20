@@ -63,7 +63,10 @@ export default async function PresentesPage() {
         {FAIXAS.map((faixa) => {
           const { items } = applyCatalogQuery(all, {
             filters: { minPrice: faixa.min, maxPrice: faixa.max, onlyInStock: true },
-            sort: "avaliacao",
+            // Era "melhor avaliados"; sem avaliação isso virava ordem de
+            // inserção fingindo ser curadoria. `relevancia` é a ordem curada
+            // do catálogo — honesta sobre o que de fato é.
+            sort: "relevancia",
             perPage: 4,
           });
           if (items.length === 0) return null;

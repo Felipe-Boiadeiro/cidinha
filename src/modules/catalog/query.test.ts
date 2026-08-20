@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { applyCatalogQuery, effectivePrice, searchProducts } from "./query";
+import {
+  applyCatalogQuery,
+  effectivePrice,
+  searchProducts,
+  SORT_OPTIONS,
+} from "./query";
 import type { ProductListItem } from "./types";
 
 const make = (
@@ -119,5 +124,22 @@ describe("searchProducts", () => {
 
   it("devolve vazio para termo em branco", () => {
     expect(searchProducts(all, "   ")).toEqual([]);
+  });
+});
+
+describe("opções de ordenação oferecidas", () => {
+  it('não oferece "Melhor avaliados" enquanto ninguém foi avaliado', () => {
+    // Uma opção que não reordena nada é um controle quebrado. A implementação
+    // continua existindo e testada; só não é oferecida.
+    expect(SORT_OPTIONS.map((o) => o.value)).not.toContain("avaliacao");
+  });
+
+  it("continua sabendo ordenar por nota quando houver nota", () => {
+    const produtos = [
+      make({ id: "a", rating: { average: 3, count: 2 } }),
+      make({ id: "b", rating: { average: 5, count: 9 } }),
+    ];
+    const { items } = applyCatalogQuery(produtos, { sort: "avaliacao" });
+    expect(items[0].slug).toBe("b");
   });
 });

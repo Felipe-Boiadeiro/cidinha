@@ -19,11 +19,19 @@ export type SortKey =
   | "avaliacao"
   | "novidades";
 
+/**
+ * Ordenações oferecidas na interface.
+ *
+ * "Melhor avaliados" está fora enquanto a loja não tiver avaliação: com todos
+ * empatados em nada, a opção não reordenaria coisa alguma — e um controle que
+ * não faz nada é pior que um controle a menos. A ordenação por nota continua
+ * implementada e testada abaixo; basta reintroduzir a entrada aqui quando as
+ * primeiras avaliações chegarem.
+ */
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "relevancia", label: "Mais relevantes" },
   { value: "menor-preco", label: "Menor preço" },
   { value: "maior-preco", label: "Maior preço" },
-  { value: "avaliacao", label: "Melhor avaliados" },
   { value: "novidades", label: "Novidades" },
 ];
 

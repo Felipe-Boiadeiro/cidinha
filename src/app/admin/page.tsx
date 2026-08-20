@@ -93,12 +93,22 @@ export default async function AdminDashboard() {
           Satisfação
         </h2>
         <p className="mt-3 rounded-lg border border-border bg-surface-raised p-6 text-sm leading-relaxed text-ink-muted">
-          Nota média de{" "}
-          <strong className="font-display text-lg text-brand-primary">
-            {m.avaliacaoMedia.toFixed(1).replace(".", ",")}
-          </strong>{" "}
-          entre os produtos já avaliados. Produtos sem nenhuma avaliação ficam
-          de fora da média — incluí-los como zero daria uma leitura falsa.
+          {m.avaliacaoMedia > 0 ? (
+            <>
+              Nota média de{" "}
+              <strong className="font-display text-lg text-brand-primary">
+                {m.avaliacaoMedia.toFixed(1).replace(".", ",")}
+              </strong>{" "}
+              entre os produtos já avaliados. Produtos sem nenhuma avaliação
+              ficam de fora da média — incluí-los como zero daria uma leitura
+              falsa.
+            </>
+          ) : (
+            <>
+              Nenhum produto recebeu avaliação ainda. Assim que os primeiros
+              clientes avaliarem, a nota média aparece aqui.
+            </>
+          )}
         </p>
       </section>
     </AdminShell>

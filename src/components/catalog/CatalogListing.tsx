@@ -28,11 +28,13 @@ export interface CatalogSearchParams {
   disponivel?: string;
 }
 
+// "avaliacao" está fora enquanto a loja não tiver avaliação (ver SORT_OPTIONS):
+// assim uma URL antiga com ?sort=avaliacao cai no padrão, em vez de tentar
+// selecionar uma opção que não existe mais no <select>.
 const VALID_SORTS: SortKey[] = [
   "relevancia",
   "menor-preco",
   "maior-preco",
-  "avaliacao",
   "novidades",
 ];
 
