@@ -9,6 +9,8 @@ import { ProductBadgeTag } from "@/components/ui/Badge";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchasePanel } from "@/components/product/ProductPurchasePanel";
 import { ProductGrid } from "@/components/home/ProductGrid";
+import { ProductReviews } from "@/components/product/ProductReviews";
+import { getReviewsByProduct, getReviewSummary } from "@/modules/reviews/data";
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -74,9 +76,11 @@ export default async function ProdutoPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const [related, categories] = await Promise.all([
+  const [related, categories, reviews, resumoAvaliacoes] = await Promise.all([
     getRelatedProducts(slug),
     getCategories(),
+    getReviewsByProduct(slug),
+    getReviewSummary(slug),
   ]);
 
   const category = categories.find((c) => c.slug === product.categorySlug);
@@ -217,6 +221,8 @@ export default async function ProdutoPage({
           </section>
         )}
       </div>
+
+      <ProductReviews reviews={reviews} resumo={resumoAvaliacoes} />
 
       {/* Relacionados */}
       {related.length > 0 && (
