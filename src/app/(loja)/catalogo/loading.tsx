@@ -1,6 +1,23 @@
 import { Skeleton, ProductGridSkeleton } from "@/components/ui/Skeleton";
 
 /**
+ * REGRA: fronteira de carregamento só em rota que NÃO pode dar 404.
+ *
+ * Com `loading.tsx` no segmento, o Next envia o shell imediatamente e
+ * transmite o resto — o status 200 fica comprometido no primeiro byte, antes
+ * de o render alcançar um eventual `notFound()`. Numa rota que pode não
+ * encontrar o recurso, isso transforma 404 em 200.
+ *
+ * `/catalogo` nunca chama `notFound()`: sem resultado ele mostra estado
+ * vazio, que é resposta 200 legítima. Por isso pode ter esqueleto.
+ *
+ * Já `/categoria/[slug]` e `/marca/[slug]` chamam `notFound()` e são
+ * dinâmicas (leem `searchParams` para os filtros), então `dynamicParams` não
+ * as protege — elas ficam deliberadamente SEM `loading.tsx`, e por isso o
+ * arquivo de grupo foi removido.
+ */
+
+/**
  * Carregamento do catálogo.
  *
  * Reproduz a coluna de filtros à esquerda, não só a grade: quem acabou de
