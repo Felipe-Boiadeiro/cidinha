@@ -167,4 +167,30 @@ test.describe("categoria e marca", () => {
     const resposta = await page.goto("/marca/nao-existe");
     expect(resposta?.status()).toBe(404);
   });
+
+  /**
+   * Este caso trava um comportamento que custou caro para descobrir.
+   *
+   * Com `loading.tsx` no segmento, o Next transmite a resposta em streaming:
+   * o status 200 é comprometido no primeiro byte, ANTES de o render alcançar
+   * o `notFound()`. O resultado é uma página "não encontrado" servida com
+   * 200 — e buscador indexando produto inexistente como página boa.
+   *
+   * O que impede isso é `dynamicParams = false` nas rotas de slug: o
+   * parâmetro inválido é recusado antes de entrar no render. Se alguém
+   * remover essa linha, ou adicionar `loading.tsx` a uma rota que chama
+   * `notFound()` sem fechar os parâmetros, este teste quebra.
+   */
+  test("o status 404 sobrevive ao streaming do loading.tsx", async ({
+    page,
+  }) => {
+    for (const rota of [
+      "/produto/nao-existe",
+      "/categoria/nao-existe",
+      "/marca/nao-existe",
+    ]) {
+      const resposta = await page.goto(rota);
+      expect(resposta?.status(), `${rota} precisa responder 404`).toBe(404);
+    }
+  });
 });

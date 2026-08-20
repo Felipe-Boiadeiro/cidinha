@@ -13,6 +13,23 @@ import {
   getCategories,
 } from "@/modules/catalog/data";
 
+/**
+ * O catálogo é um conjunto finito e conhecido — `generateStaticParams` lista
+ * todos os slugs válidos —, então qualquer outro slug pode ser recusado ANTES
+ * de renderizar.
+ *
+ * Isto é o que preserva o 404 de verdade. Com `loading.tsx` no segmento, o
+ * Next transmite a resposta em streaming: o status 200 é comprometido no
+ * primeiro byte, antes de o render chegar ao `notFound()` — e aí não há como
+ * mudá-lo. Recusar o parâmetro aqui evita entrar no render, e o 404 sai
+ * correto. Sem isto, buscador indexaria produto inexistente como página boa.
+ *
+ * Na Fase 2, com o catálogo no banco, o conjunto deixa de ser conhecido em
+ * tempo de build; lá isto volta a `true` e o 404 passa a depender de checagem
+ * antes do streaming.
+ */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const brands = await getBrands();
   return brands.map((b) => ({ slug: b.slug }));

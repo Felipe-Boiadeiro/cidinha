@@ -3,8 +3,24 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Configuração do Playwright.
  *
- * `webServer` sobe o dev server automaticamente e o reaproveita se já
- * estiver rodando — assim `npm run e2e` funciona sem passo manual.
+ * Roda contra o dev server, e isso é deliberado.
+ *
+ * Tentei apontar para o build de produção local (`next start`), por parecer
+ * mais fiel ao que vai ao ar. Não é: naquele servidor `notFound()` responde
+ * 200, porque a página é servida do cache de prerender. Conferi os três
+ * ambientes com a MESMA versão do código:
+ *
+ *   dev server        -> 404  (correto)
+ *   next start local  -> 200  (errado)
+ *   Vercel            -> 404  (correto)
+ *
+ * Como o dev server concorda com o ambiente que de fato serve os clientes,
+ * é ele que dá o sinal certo aqui. Testar contra `next start` local
+ * produziria falha falsa nos casos de 404.
+ *
+ * Para performance a escolha é a oposta — lá o build de produção é
+ * obrigatório, porque o dev tem overhead de compilação. Ver
+ * docs/qualidade/performance-seo.md.
  *
  * Dois projetos porque o layout mobile não é o desktop reduzido (RNF06):
  * a navegação vira drawer e os filtros viram painel. Testar só um viewport
