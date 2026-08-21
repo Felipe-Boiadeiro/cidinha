@@ -38,12 +38,13 @@ export function Rating({ average, count, className, compact }: RatingProps) {
       </span>
       <span className="text-xs text-ink-muted">
         <span className="sr-only">Avaliação: </span>
-        {formatted}
+        <span className="num">{formatted}</span>
         <span className="sr-only"> de 5</span>
         {!compact && (
           <>
             {" "}
-            <span aria-hidden="true">·</span> {count}{" "}
+            <span aria-hidden="true">·</span>{" "}
+            <span className="num">{count}</span>{" "}
             {count === 1 ? "avaliação" : "avaliações"}
           </>
         )}

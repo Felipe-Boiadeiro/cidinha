@@ -57,7 +57,7 @@ export function ProductReviews({
             */}
             <p
               aria-hidden="true"
-              className="font-display text-5xl text-brand-primary"
+              className="num-forte text-5xl text-brand-primary"
             >
               {resumo.media.toFixed(1).replace(".", ",")}
             </p>
@@ -75,7 +75,8 @@ export function ProductReviews({
                 return (
                   <li key={nota} className="flex items-center gap-3 text-xs">
                     <span className="w-20 shrink-0 text-ink-muted">
-                      {nota} {nota === 1 ? "estrela" : "estrelas"}
+                      <span className="num">{nota}</span>{" "}
+                      {nota === 1 ? "estrela" : "estrelas"}
                     </span>
                     <span
                       aria-hidden="true"
@@ -86,7 +87,7 @@ export function ProductReviews({
                         style={{ width: `${porcentagem}%` }}
                       />
                     </span>
-                    <span className="w-8 shrink-0 text-right text-ink-muted">
+                    <span className="num w-8 shrink-0 text-right text-ink-muted">
                       {quantidade}
                     </span>
                   </li>

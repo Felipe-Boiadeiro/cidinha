@@ -50,17 +50,17 @@ export default async function AdminCategorias() {
                     {categoria.name}
                   </span>
                 </td>
-                <td className="px-5 py-3 text-right text-ink">
+                <td className="num px-5 py-3 text-right text-ink">
                   {total === 0 ? (
                     <span className="text-error-700">0</span>
                   ) : (
                     total
                   )}
                 </td>
-                <td className="px-5 py-3 text-right text-ink-muted">
+                <td className="num px-5 py-3 text-right text-ink-muted">
                   {total > 0 ? formatPrice(ticketMedio) : "—"}
                 </td>
-                <td className="px-5 py-3 text-right">
+                <td className="num px-5 py-3 text-right">
                   <span className={semEstoque > 0 ? "text-error-700" : "text-ink-muted"}>
                     {semEstoque}
                   </span>

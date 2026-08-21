@@ -29,7 +29,7 @@ export function NotFoundContent() {
       </p>
 
       <h1 className="mt-4 max-w-2xl text-3xl sm:text-4xl">
-        Essa página saiu de <em className="font-normal italic">circulação</em>
+        Essa página saiu de <em className="font-normal not-italic">circulação</em>
       </h1>
 
       <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">

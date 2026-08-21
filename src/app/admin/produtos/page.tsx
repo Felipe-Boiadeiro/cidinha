@@ -93,7 +93,7 @@ export default async function AdminProdutos({
                 </td>
                 <td className="px-5 py-3 text-ink-muted">{p.brandName}</td>
                 <td className="px-5 py-3 text-ink-muted">{p.categorySlug}</td>
-                <td className="px-5 py-3 text-right">
+                <td className="num px-5 py-3 text-right">
                   {p.promotionalPrice ? (
                     <>
                       <span className="text-xs text-ink-muted line-through">

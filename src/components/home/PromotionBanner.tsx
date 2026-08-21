@@ -38,7 +38,7 @@ export function PromotionBanner() {
             >
               Na dúvida,
               <br />
-              <em className="font-normal italic text-brand-accent">
+              <em className="not-italic text-brand-accent">
                 a gente ajuda a escolher
               </em>
             </h2>

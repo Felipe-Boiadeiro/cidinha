@@ -122,11 +122,11 @@ export default async function AdminProdutoDetalhe({
                 <tbody className="divide-y divide-border">
                   {produto.variants.map((v) => (
                     <tr key={v.id}>
-                      <td className="px-4 py-2.5 font-medium text-ink">{v.label}</td>
-                      <td className="px-4 py-2.5 text-right text-ink-muted">
+                      <td className="num px-4 py-2.5 font-medium text-ink">{v.label}</td>
+                      <td className="num px-4 py-2.5 text-right text-ink-muted">
                         {formatPrice(v.price)}
                       </td>
-                      <td className="px-4 py-2.5 text-right text-ink">
+                      <td className="num px-4 py-2.5 text-right text-ink">
                         {v.promotionalPrice ? formatPrice(v.promotionalPrice) : "—"}
                       </td>
                       <td className="px-4 py-2.5">

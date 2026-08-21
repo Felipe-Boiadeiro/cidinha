@@ -37,7 +37,7 @@ export function StatCard({
       </div>
       <p
         className={cn(
-          "mt-3 font-display text-3xl",
+          "num-forte mt-3 text-3xl",
           tom === "alerta" ? "text-error-700" : "text-brand-primary",
         )}
       >

@@ -77,7 +77,7 @@ export default async function AdminDashboard() {
                     {p.name}
                   </Link>
                   <p className="text-xs text-ink-muted">
-                    {p.brandName} · {p.variantLabel}
+                    {p.brandName} · <span className="num">{p.variantLabel}</span>
                   </p>
                 </div>
                 <span className="shrink-0 rounded-xs bg-error-50 px-2.5 py-1 text-2xs font-semibold uppercase tracking-[0.1em] text-error-700">

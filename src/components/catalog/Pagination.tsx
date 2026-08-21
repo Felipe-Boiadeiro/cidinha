@@ -97,6 +97,7 @@ export function Pagination({
                 aria-current={entry === page ? "page" : undefined}
                 className={cn(
                   linkClass,
+                  "num",
                   entry === page
                     ? "bg-brand-primary font-semibold text-ink-inverse"
                     : "text-ink hover:bg-surface-sunken",

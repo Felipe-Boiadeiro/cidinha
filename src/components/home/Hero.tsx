@@ -49,7 +49,7 @@ export function Hero() {
           >
             Cuidados que
             <br />
-            <em className="font-normal italic">te fazem bem</em>
+            <em className="not-italic">te fazem bem</em>
           </h1>
 
           {/* Ornamento separador — elemento gráfico da identidade */}

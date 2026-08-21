@@ -19,6 +19,11 @@ const resumoCheio: AvaliacaoResumo = {
   distribuicao: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 1 },
 };
 
+/** Texto visível do bloco, com espaços colapsados — atravessa os elementos. */
+function textoNormalizado(container: HTMLElement): string {
+  return (container.textContent ?? "").replace(/\s+/g, " ");
+}
+
 describe("ProductReviews", () => {
   it("sem avaliação, diz isso e não exibe nota nenhuma", () => {
     render(<ProductReviews reviews={[]} resumo={null} />);
@@ -36,21 +41,34 @@ describe("ProductReviews", () => {
   });
 
   it("com avaliações, mostra média, total e o comentário", () => {
-    render(<ProductReviews reviews={[avaliacao]} resumo={resumoCheio} />);
-    // A nota aparece uma vez só para quem usa leitor de tela: o numeral grande
-    // é decorativo, e quem anuncia é o Rating. Se alguém remover o
-    // aria-hidden do numeral, esta query encontra dois nós e o teste quebra.
-    expect(
-      screen.getByText("5,0", { ignore: "[aria-hidden='true'],script,style" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/1 avaliação/)).toBeInTheDocument();
+    const { container } = render(
+      <ProductReviews reviews={[avaliacao]} resumo={resumoCheio} />,
+    );
+
+    // O numeral grande é DECORATIVO: quem anuncia a nota é o Rating, que
+    // escreve "Avaliação: 5,0 de 5". Sem o aria-hidden, quem usa leitor de
+    // tela ouviria a nota duas vezes seguidas.
+    const numeralGrande = container.querySelector(".num-forte");
+    expect(numeralGrande).toHaveTextContent("5,0");
+    expect(numeralGrande).toHaveAttribute("aria-hidden", "true");
+
+    // A nota chega a quem não enxerga por texto real, não pelo numeral.
+    expect(textoNormalizado(container)).toContain("Avaliação: 5,0 de 5");
+
+    expect(textoNormalizado(container)).toMatch(/1 avaliação/);
     expect(screen.getByText(/fixação ótima/i)).toBeInTheDocument();
     expect(screen.getByText("Marina")).toBeInTheDocument();
   });
 
   it("a distribuição comunica o número, não só o comprimento da barra", () => {
     // WCAG 1.4.1: informação não pode depender só de forma ou cor.
-    render(<ProductReviews reviews={[avaliacao]} resumo={resumoCheio} />);
-    expect(screen.getByText(/5 estrelas/i)).toBeInTheDocument();
+    //
+    // O rótulo é montado por dois nós — o algarismo em Manrope e a palavra na
+    // fonte de corpo —, então a busca precisa olhar o texto já concatenado.
+    // Procurar por nó exato daria falso negativo com o conteúdo correto na tela.
+    const { container } = render(
+      <ProductReviews reviews={[avaliacao]} resumo={resumoCheio} />,
+    );
+    expect(textoNormalizado(container)).toMatch(/5 estrelas/i);
   });
 });

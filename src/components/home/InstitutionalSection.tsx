@@ -61,7 +61,7 @@ export function InstitutionalSection() {
             className="mt-4 text-2xl sm:text-3xl 2xl:text-4xl"
           >
             Beleza que começa com{" "}
-            <em className="font-normal italic">escolhas cuidadosas</em>
+            <em className="not-italic">escolhas cuidadosas</em>
           </h2>
 
           <p className="mt-5 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">

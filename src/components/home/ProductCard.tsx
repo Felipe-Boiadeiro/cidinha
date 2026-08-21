@@ -148,18 +148,18 @@ export function ProductCard({
         <div className="mt-auto pt-4">
           {product.promotionalPrice && (
             <p className="flex items-center gap-2">
-              <span className="text-xs text-ink-muted line-through">
+              <span className="num text-xs text-ink-muted line-through">
                 {formatPrice(product.price)}
               </span>
               {product.discountPercentage && (
-                <Badge variant="desconto">
+                <Badge variant="desconto" className="num">
                   {product.discountPercentage}% OFF
                 </Badge>
               )}
             </p>
           )}
 
-          <p className="preco mt-1 font-display text-xl text-brand-primary sm:text-2xl">
+          <p className="preco mt-1 text-xl text-brand-primary sm:text-2xl">
             {formatPrice(currentPrice)}
           </p>
         </div>

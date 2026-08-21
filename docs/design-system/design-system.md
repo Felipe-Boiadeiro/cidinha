@@ -133,10 +133,36 @@ que transmite **sofisticação, acolhimento e confiança**."*
 Identificada diretamente em `design/d79160f3-...jpg` (seção "Tipografia") e
 confirmada no wordmark do logo:
 
-| Papel | Fonte | Exemplo observado no material |
+| Papel | Fonte atual | Origem |
 |---|---|---|
-| **Headings** (Título 1, 2, 3 / logo wordmark) | **Playfair Display** (serifada) | "Elegante e sofisticado", "Beleza que inspira confiança", "Escolhas que te fazem bem", wordmark "Cidinha" |
-| **Body / UI** (subtítulo, texto, legenda, navegação, botões) | **Montserrat** (sans-serif) *(material original — ver mudança abaixo)* | "BELEZA • ESCOLHA • CONFIANÇA", "Produtos selecionados com carinho...", itens de menu |
+| **Headings** — títulos, subtítulos e destaques serifados | **Cormorant Garamond**, peso 600, sem itálico | Substituiu a Playfair Display em 2026-08-21 (ver abaixo) |
+| **Body / UI** — texto, legenda, navegação, rótulos, botões | **Nunito Sans** | Substituiu a Montserrat do material original (ver abaixo) |
+| **Números** — preço, desconto, parcela, contador, quantidade | **Manrope**, 600 em destaque / 500 em informativo | Introduzida em 2026-08-21 |
+
+> **Mudança de 2026-08-21 — serifada e números.** A responsável pelo projeto
+> pediu Cormorant Garamond no lugar da Playfair Display em toda a tipografia
+> serifada, **sem itálico**, e Manrope para os números.
+>
+> Como foi feito: a serifada vinha de um token só (`--font-display`), então a
+> troca aconteceu em um lugar. O itálico saiu dos 5 destaques que o usavam,
+> incluindo a segunda linha do Hero, e o estilo itálico deixou de ser
+> carregado — baixar peso que ninguém usa seria desperdício.
+>
+> **Consequência registrada:** Cormorant tem altura-x menor e traço mais fino
+> que Playfair. Nos mesmos tamanhos em px, os títulos ficam visualmente
+> menores e mais leves. Como a instrução era não alterar tamanhos, a
+> compensação foi só pelo peso — `600` no lugar do `400` anterior, aplicado na
+> regra global de `h1..h4`. A mancha visual dos títulos mudou; isso é inerente
+> à substituição, não um desvio.
+>
+> **Regra dos números:** Manrope vale para número com função visual ou
+> informativa. Texto corrido que por acaso contenha um algarismo — "15 dias"
+> na página de privacidade, o ano no rodapé — continua na fonte de corpo.
+> Onde número e palavra convivem no mesmo rótulo ("18 produtos", "5
+> estrelas"), só o algarismo recebe a classe. As classes `.num` (500),
+> `.num-forte` (600) e `.preco` (600 + numeral tabular) vivem em
+> `globals.css`; os pesos ficam lá, e não espalhados por componente, para a
+> hierarquia numérica ser decidida num lugar só.
 
 > **Mudança pós-implementação:** ao ver a Montserrat em uso real (card de
 > produto, texto pequeno), o responsável do projeto achou as formas
@@ -153,9 +179,10 @@ confirmada no wordmark do logo:
 
 | Token | Fonte | Uso | Peso aparente |
 |---|---|---|---|
-| `--font-heading-1` | Playfair Display | Título principal do Hero ("Cuidados que te fazem bem") | Regular/Italic combinados (segunda linha em itálico) |
-| `--font-heading-2` | Playfair Display | Títulos de seção | Regular |
-| `--font-heading-3` | Playfair Display | Subtítulos de bloco | Regular |
+| `--font-heading-1` | Cormorant Garamond | Título principal do Hero ("Cuidados que te fazem bem") | 600, **sem itálico** nas duas linhas |
+| `--font-heading-2` | Cormorant Garamond | Títulos de seção | 600 |
+| `--font-heading-3` | Cormorant Garamond | Subtítulos de bloco | 600 |
+| `--font-num` | Manrope | Preço, desconto, parcela, contador, quantidade | 600 em destaque, 500 em informativo |
 | `--font-subtitle` | Nunito Sans | Categorias de texto, rótulos de UI (uppercase, letter-spacing largo) | Semibold, uppercase |
 | `--font-body` | Nunito Sans | Texto corrido, descrição de produto | Regular |
 | `--font-caption` | Nunito Sans | Legendas, preços secundários, metadados | Regular/Medium, tamanho reduzido |
@@ -167,9 +194,9 @@ linha em itálico). Textos de apoio/categorias em Nunito Sans usam
 rótulos "SÍMBOLO PRINCIPAL", "TIPOGRAFIA") — o padrão visual do material
 original se manteve, só a família trocou.
 
-**Implementação:** `src/app/layout.tsx` carrega `Playfair_Display` e
-`Nunito_Sans` via `next/font/google`; a variável CSS é `--font-body` (ver
-`src/app/globals.css`), não mais `--font-montserrat`.
+**Implementação:** `src/app/layout.tsx` carrega `Cormorant_Garamond`,
+`Nunito_Sans` e `Manrope` via `next/font/google`, expostas em
+`src/app/globals.css` como `--font-display`, `--font-sans` e `--font-num`.
 
 ### Escala numérica — definida na implementação (Fase 1)
 
@@ -191,8 +218,9 @@ escala abaixo foi **definida pela implementação** e está aplicada em
 | `text-5xl` | 56px | 1.1 | Headline do hero (desktop) |
 | `text-6xl` | 68px | 1.05 | Headline em telas grandes |
 
-Pesos carregados: 400, 500, 600, 700 em ambas as famílias; Playfair Display
-também em itálico (usado na segunda linha dos títulos editoriais).
+Pesos carregados: 400, 500, 600 e 700 em Cormorant Garamond e Nunito Sans;
+500, 600 e 700 em Manrope. **Nenhum itálico** é carregado — ele foi retirado
+de todos os destaques em 2026-08-21.
 
 ### Espaçamento — definido na implementação (Fase 1)
 

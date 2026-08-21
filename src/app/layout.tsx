@@ -1,17 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Nunito_Sans } from "next/font/google";
+import { Cormorant_Garamond, Nunito_Sans, Manrope } from "next/font/google";
 import "./globals.css";
 
 /**
- * Tipografia oficial da marca — ver docs/design-system/design-system.md §2.
+ * Tipografia da marca — ver docs/design-system/design-system.md §2.
  * `display: swap` evita FOIT; o fallback declarado em globals.css reduz CLS.
+ *
+ * TRÊS famílias, cada uma com um papel exclusivo:
+ *   - Cormorant Garamond: títulos e destaques serifados
+ *   - Nunito Sans: todo o texto corrido, menus, rótulos
+ *   - Manrope: números com função visual ou informativa
+ *
+ * Cormorant NÃO carrega o estilo itálico. O itálico foi retirado de todos os
+ * destaques por decisão de design; deixar o arquivo carregando seria baixar
+ * peso que ninguém usa.
  */
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const cormorant = Cormorant_Garamond({
+  variable: "--font-serif",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  style: ["normal"],
 });
 
 const nunitoSans = Nunito_Sans({
@@ -19,6 +28,18 @@ const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700"],
+});
+
+/**
+ * Manrope existe aqui só para os números. Suas formas numéricas têm largura
+ * uniforme e desenho geométrico, o que faz preço e contador alinharem em
+ * coluna — coisa que a serifada não entrega.
+ */
+const manrope = Manrope({
+  variable: "--font-numeric",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["500", "600", "700"],
 });
 
 import {
@@ -77,7 +98,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${playfair.variable} ${nunitoSans.variable} h-full`}
+      className={`${cormorant.variable} ${nunitoSans.variable} ${manrope.variable} h-full`}
     >
       <head>
         {/*

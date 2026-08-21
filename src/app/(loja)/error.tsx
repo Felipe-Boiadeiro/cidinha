@@ -46,7 +46,7 @@ export default function LojaError({
       </p>
 
       <h1 className="mt-4 max-w-xl text-3xl sm:text-4xl">
-        Não conseguimos carregar <em className="font-normal italic">esta página</em>
+        Não conseguimos carregar <em className="font-normal not-italic">esta página</em>
       </h1>
 
       <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">

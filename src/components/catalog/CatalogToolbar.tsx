@@ -24,7 +24,7 @@ export function CatalogToolbar({
       <div className="flex items-center gap-4">
         {children}
         <p aria-live="polite" className="text-sm text-ink-muted">
-          <strong className="font-semibold text-ink">{total}</strong>{" "}
+          <strong className="num-forte text-ink">{total}</strong>{" "}
           {total === 1 ? "produto" : "produtos"}
         </p>
       </div>

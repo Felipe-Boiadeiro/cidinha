@@ -39,16 +39,16 @@ export default async function AdminMarcas() {
             {linhas.map(({ marca, total, ticketMedio, avaliacaoMedia, semEstoque }) => (
               <tr key={marca.id} className="hover:bg-surface-sunken/60">
                 <td className="px-5 py-3 font-medium text-ink">{marca.name}</td>
-                <td className="px-5 py-3 text-right text-ink">{total}</td>
-                <td className="px-5 py-3 text-right text-ink-muted">
+                <td className="num px-5 py-3 text-right text-ink">{total}</td>
+                <td className="num px-5 py-3 text-right text-ink-muted">
                   {total > 0 ? formatPrice(ticketMedio) : "—"}
                 </td>
-                <td className="px-5 py-3 text-right text-ink-muted">
+                <td className="num px-5 py-3 text-right text-ink-muted">
                   {avaliacaoMedia > 0
                     ? avaliacaoMedia.toFixed(1).replace(".", ",")
                     : "—"}
                 </td>
-                <td className="px-5 py-3 text-right">
+                <td className="num px-5 py-3 text-right">
                   <span className={semEstoque > 0 ? "text-error-700" : "text-ink-muted"}>
                     {semEstoque}
                   </span>

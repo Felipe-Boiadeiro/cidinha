@@ -65,13 +65,17 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
       <div aria-live="polite">
         {variant.promotionalPrice && (
           <p className="flex items-center gap-2.5">
-            <span className="text-sm text-ink-muted line-through">
+            <span className="num text-sm text-ink-muted line-through">
               {formatPrice(variant.price)}
             </span>
-            {discount && <Badge variant="desconto">{discount}% OFF</Badge>}
+            {discount && (
+              <Badge variant="desconto" className="num">
+                {discount}% OFF
+              </Badge>
+            )}
           </p>
         )}
-        <p className="preco mt-1 font-display text-4xl text-brand-primary">
+        <p className="preco mt-1 text-4xl text-brand-primary">
           {formatPrice(price)}
         </p>
         <p className="mt-1 text-sm text-ink-muted">
@@ -89,7 +93,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
               <label
                 key={v.id}
                 className={cn(
-                  "flex min-h-11 cursor-pointer items-center rounded-sm border px-4 text-sm transition-colors",
+                  "num flex min-h-11 cursor-pointer items-center rounded-sm border px-4 text-sm transition-colors",
                   index === selected
                     ? "border-brand-primary bg-brand-primary text-ink-inverse"
                     : v.inStock

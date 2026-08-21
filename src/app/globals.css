@@ -78,8 +78,10 @@
      Resolve Open Question #10.
      Escala modular ~1.2 no corpo, saltos maiores no display editorial.
      ------------------------------------------------------------------ */
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-serif), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Números com função visual ou informativa — preço, desconto, contador. */
+  --font-num: var(--font-numeric), ui-sans-serif, system-ui, sans-serif;
 
   --text-2xs: 0.6875rem; /* 11px — micro-rótulos em caixa alta */
   --text-2xs--line-height: 1.45;
@@ -179,6 +181,10 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    /* Cormorant Garamond tem traço bem mais fino que a serifada anterior:
+       em 400 os títulos ficariam apagados nos mesmos tamanhos. 600 devolve a
+       presença sem mexer em tamanho, espaçamento ou cor. */
+    font-weight: 600;
     color: var(--color-brand-primary);
     text-wrap: balance;
   }
@@ -233,11 +239,41 @@
     background-color: var(--color-brand-primary);
   }
 
-  /* Preço em numeral tabular.
-     Na fonte de corpo o "1" é mais estreito que os demais dígitos, então
-     R$ 119,90 e R$ 319,90 lado a lado numa grade terminam desalinhados. Em
-     tabela de dados o efeito é pior ainda. */
-  .preco,
+  /* NÚMEROS — Manrope.
+     Vale para número com função visual ou informativa: preço, desconto,
+     parcela, contador, quantidade. NÃO vale para texto corrido que por acaso
+     contenha um algarismo — nesses casos só o número recebe a classe.
+
+     `.num` para número informativo, `.num-forte` para preço e destaque. Os
+     pesos ficam aqui, e não espalhados em classe utilitária por componente,
+     para a hierarquia numérica do site ser decidida num lugar só. */
+  .num,
+  .num-forte {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .num {
+    font-weight: 500;
+  }
+
+  .num-forte {
+    font-weight: 600;
+  }
+
+  /* `.preco` é o preço em destaque: Manrope, peso 600, numeral tabular.
+     Sem numeral tabular, R$ 119,90 e R$ 319,90 lado a lado numa grade
+     terminam desalinhados, porque o "1" é mais estreito que os demais
+     dígitos. Em tabela de dados o efeito é pior ainda — daí a regra abaixo
+     alcançar também célula de tabela. */
+  .preco {
+    font-family: var(--font-num);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
   table :is(td, th) {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
