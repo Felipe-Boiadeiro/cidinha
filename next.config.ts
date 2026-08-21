@@ -18,16 +18,40 @@ import type { NextConfig } from "next";
  */
 const desenvolvimento = process.env.NODE_ENV === "development";
 
+/**
+ * Domínios de rastreamento — liberados SÓ quando há ID configurado.
+ *
+ * Deixá-los na política o tempo todo "por precaução" seria o contrário de
+ * precaução: abriria caminho para script de terceiro numa loja que hoje não
+ * carrega nenhum. A permissão nasce junto com a necessidade.
+ */
+const temGa = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+const temPixel = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+
+const scriptsDeTerceiro = [
+  ...(temGa ? ["https://www.googletagmanager.com"] : []),
+  ...(temPixel ? ["https://connect.facebook.net"] : []),
+];
+const conexoesDeTerceiro = [
+  ...(temGa
+    ? ["https://www.google-analytics.com", "https://region1.google-analytics.com"]
+    : []),
+  ...(temPixel ? ["https://www.facebook.com"] : []),
+];
+const imagensDeTerceiro = temPixel ? ["https://www.facebook.com"] : [];
+
+const juntar = (lista: string[]) => (lista.length ? " " + lista.join(" ") : "");
+
 const csp = [
   "default-src 'self'",
   // 'unsafe-eval' só em dev: o Fast Refresh depende dele.
-  `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}${juntar(scriptsDeTerceiro)}`,
   // O Tailwind e o próprio componente de distribuição usam style inline.
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com",
+  `img-src 'self' data: blob: https://images.unsplash.com${juntar(imagensDeTerceiro)}`,
   // As fontes são auto-hospedadas pelo next/font — nenhum domínio externo.
   "font-src 'self'",
-  `connect-src 'self'${desenvolvimento ? " ws: wss:" : ""}`,
+  `connect-src 'self'${desenvolvimento ? " ws: wss:" : ""}${juntar(conexoesDeTerceiro)}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

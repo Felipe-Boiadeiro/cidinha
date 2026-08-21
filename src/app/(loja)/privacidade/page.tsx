@@ -54,9 +54,16 @@ export default function PrivacidadePage() {
 
       <h2>Cookies</h2>
       <p>
-        Usamos cookies essenciais para manter o carrinho e a sessão
-        funcionando. Cookies de análise, se adotados, serão informados e
-        dependerão do seu consentimento.
+        Usamos armazenamento essencial no seu navegador para manter o carrinho
+        e os favoritos funcionando. Isso não identifica você e não é
+        compartilhado com ninguém.
+      </p>
+      <p>
+        Cookies de análise só são carregados <strong>depois</strong> de você
+        aceitar, num aviso que aparece na parte de baixo da tela. Enquanto você
+        não decide, nenhum script de terceiro é baixado. Recusar não muda nada
+        no seu acesso à loja, e você pode mudar de ideia limpando os dados do
+        site no seu navegador.
       </p>
     </InstitutionalShell>
   );

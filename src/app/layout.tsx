@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Nunito_Sans, Manrope } from "next/font/google";
 import "./globals.css";
+import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 
 /**
  * Tipografia da marca — ver docs/design-system/design-system.md §2.
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo principal
         </a>
         {children}
+        <ConsentBanner />
       </body>
     </html>
   );
