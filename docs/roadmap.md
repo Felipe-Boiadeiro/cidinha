@@ -54,7 +54,9 @@
 > dados — as assinaturas de consulta não mudam, então a UI não é reescrita.
 
 - [ ] Provisionamento de infraestrutura: Neon (Postgres), Upstash (Redis),
-  Cloudflare R2 — ver [ADR-009](architecture/decisions.md#adr-009-hospedagem-e-deploy)
+  Cloudflare R2 — ver [ADR-009](architecture/decisions.md#adr-009-hospedagem-e-deploy).
+  **É o único item que falta para ligar a Fase 2.** Todo o resto do caminho de
+  dados está construído e verificado em Postgres real
 - [x] Schema Prisma a partir do [Domain Model](domain/domain-model.md), com
   migration versionada — 20 tabelas em `prisma/`. **Executada e verificada em
   Postgres 16 real** (container descartável): restrições `CHECK` rejeitam nota
@@ -62,9 +64,14 @@
   avaliação duplicada; a busca full-text encontra "ambar" para "Âmbar". Falta
   só a string de conexão para rodar `prisma migrate deploy`
 - [ ] Autenticação (Auth.js) com RBAC — ver [ADR-004](architecture/decisions.md#adr-004-autenticação-e-autorização)
-- [ ] Substituição da camada de seed por consultas reais (sem alterar a UI)
-- [ ] Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
-  `Inventory`
+- [x] Substituição da camada de seed por consultas reais (sem alterar a UI) —
+  **entregue e verificada**. `CatalogRepository` com duas implementações e
+  seletor por `DATABASE_URL`; a mesma suíte de contrato (9 casos) julga as
+  duas, então não podem divergir em silêncio. Com o banco ligado, o site serve
+  do Postgres sem nenhuma alteração de página. `prisma/seed.ts` popula o banco
+  a partir da mesma fonte da vitrine, de forma idempotente
+- [x] Modelos `Brand`, `Category`, `Product`, `ProductVariant`, `ProductImage`,
+  `Inventory` — no schema, na migration e consumidos pelo repositório Prisma
 - [x] Páginas de listagem (catálogo, categoria, marca) — sobre seed
 - [x] Página de produto (galeria, variações, avaliações) — sobre seed.
   Avaliações entregues no **estado vazio**: a loja está abrindo e ainda não
