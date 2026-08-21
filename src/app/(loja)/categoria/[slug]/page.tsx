@@ -9,6 +9,7 @@ import {
 import {
   getCategoryBySlug,
   getCategories,
+  getNavCategories,
   getProductsByCategory,
   getBrands,
 } from "@/modules/catalog/data";
@@ -67,7 +68,7 @@ export default async function CategoriaPage({
     searchParams,
     getProductsByCategory(slug),
     getBrands(),
-    getCategories(),
+    getNavCategories(),
   ]);
 
   return (

@@ -5,7 +5,7 @@ import {
   CatalogListing,
   type CatalogSearchParams,
 } from "@/components/catalog/CatalogListing";
-import { getAllProducts, getBrands, getCategories } from "@/modules/catalog/data";
+import { getAllProducts, getBrands, getNavCategories } from "@/modules/catalog/data";
 
 export const metadata: Metadata = {
   title: "Catálogo completo",
@@ -23,7 +23,7 @@ export default async function CatalogoPage({
     searchParams,
     getAllProducts(),
     getBrands(),
-    getCategories(),
+    getNavCategories(),
   ]);
 
   return (

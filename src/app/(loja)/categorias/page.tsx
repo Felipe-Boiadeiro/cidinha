@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { getCategories, getAllProducts } from "@/modules/catalog/data";
+import { getNavCategories, getAllProducts } from "@/modules/catalog/data";
 
 export const metadata: Metadata = {
   title: "Categorias",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function CategoriasPage() {
   const [categories, products] = await Promise.all([
-    getCategories(),
+    getNavCategories(),
     getAllProducts(),
   ]);
 

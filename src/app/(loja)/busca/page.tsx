@@ -3,7 +3,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProductGrid } from "@/components/home/ProductGrid";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getAllProducts, getCategories } from "@/modules/catalog/data";
+import { getAllProducts, getNavCategories } from "@/modules/catalog/data";
 import { searchProducts } from "@/modules/catalog/query";
 import Link from "next/link";
 
@@ -21,7 +21,7 @@ export default async function BuscaPage({
   const [{ q }, all, categories] = await Promise.all([
     searchParams,
     getAllProducts(),
-    getCategories(),
+    getNavCategories(),
   ]);
 
   const term = (q ?? "").trim();

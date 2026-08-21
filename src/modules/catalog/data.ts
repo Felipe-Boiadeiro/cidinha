@@ -7,6 +7,7 @@ import type {
 } from "./types";
 import { PHOTO } from "./catalog-seed";
 import { obterRepositorio, type CatalogRepository } from "./repository";
+import { categoriasComProduto } from "./navegacao";
 
 /**
  * CAMADA DE DADOS
@@ -135,6 +136,25 @@ export async function getProductBySlug(slug: string): Promise<ProductDetail | nu
 
 export async function getCategories(): Promise<Category[]> {
   return repo().getCategories();
+}
+
+/**
+ * Categorias para NAVEGAÇÃO da vitrine — menu, filtros, vitrine de categorias.
+ *
+ * Só as que têm produto. Categoria vazia no menu é caminho que termina em
+ * nada: quem clica chega numa página que responde 200 e diz "nenhum produto".
+ *
+ * NÃO usar para resolver slug de URL nem em `generateStaticParams`: quem já
+ * tem o endereço de uma categoria vazia deve ver o estado vazio, não um 404.
+ * E o PAINEL usa `getCategories()`, porque lá a categoria sem produto é
+ * justamente o que sinaliza que falta cadastrar.
+ */
+export async function getNavCategories(): Promise<Category[]> {
+  const [categorias, produtos] = await Promise.all([
+    repo().getCategories(),
+    repo().getAllProducts(),
+  ]);
+  return categoriasComProduto(categorias, produtos);
 }
 
 export async function getBrands(): Promise<Brand[]> {

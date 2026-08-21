@@ -10,7 +10,7 @@ import {
   getBrandBySlug,
   getBrands,
   getProductsByBrand,
-  getCategories,
+  getNavCategories,
 } from "@/modules/catalog/data";
 
 /**
@@ -68,7 +68,7 @@ export default async function MarcaPage({
     searchParams,
     getProductsByBrand(slug),
     getBrands(),
-    getCategories(),
+    getNavCategories(),
   ]);
 
   return (

@@ -3,7 +3,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Icon } from "@/components/ui/Icon";
-import { getProductBySlug, getAllProducts } from "@/modules/catalog/data";
+import {
+  getProductBySlug,
+  getAllProducts,
+  getCategories,
+} from "@/modules/catalog/data";
 import { formatPrice } from "@/modules/catalog/format";
 
 export const metadata = { title: "Detalhe do produto" };
@@ -34,10 +38,18 @@ export default async function AdminProdutoDetalhe({
   const produto = await getProductBySlug(slug);
   if (!produto) notFound();
 
+  // A categoria pelo NOME, não pelo slug. "perfumes" em minúscula é
+  // identificador de URL; quem opera o painel lê "Perfumes", que é como a
+  // categoria aparece em todo o resto do site.
+  const categorias = await getCategories();
+  const nomeDaCategoria =
+    categorias.find((c) => c.slug === produto.categorySlug)?.name ??
+    produto.categorySlug;
+
   return (
     <AdminShell
       title={produto.name}
-      description={`${produto.brandName} · ${produto.categorySlug}`}
+      description={`${produto.brandName} · ${nomeDaCategoria}`}
     >
       <Link
         href="/admin/produtos"
@@ -96,7 +108,7 @@ export default async function AdminProdutoDetalhe({
             <Campo label="Nome" value={produto.name} />
             <Campo label="Slug" value={produto.slug} />
             <Campo label="Marca" value={produto.brandName} />
-            <Campo label="Categoria" value={produto.categorySlug} />
+            <Campo label="Categoria" value={nomeDaCategoria} />
             <Campo
               label="Descrição curta"
               value={produto.shortDescription ?? "—"}

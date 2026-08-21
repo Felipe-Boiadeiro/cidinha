@@ -8,7 +8,7 @@ import {
 import {
   getPromotionalProducts,
   getBrands,
-  getCategories,
+  getNavCategories,
 } from "@/modules/catalog/data";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function PromocoesPage({
     searchParams,
     getPromotionalProducts(100),
     getBrands(),
-    getCategories(),
+    getNavCategories(),
   ]);
 
   return (

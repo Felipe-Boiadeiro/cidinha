@@ -10,7 +10,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   getFeaturedProducts,
   getPromotionalProducts,
-  getCategories,
+  getNavCategories,
   getBrands,
 } from "@/modules/catalog/data";
 import { jsonLdScript } from "@/lib/json-ld";
@@ -25,7 +25,7 @@ export default async function HomePage() {
   const [featured, promotional, categories, brands] = await Promise.all([
     getFeaturedProducts(8),
     getPromotionalProducts(4),
-    getCategories(),
+    getNavCategories(),
     getBrands(),
   ]);
 

@@ -22,7 +22,7 @@ export default async function AdminDashboard() {
         <StatCard
           label="Produtos"
           value={String(m.total)}
-          hint={`${m.marcasAtivas} marcas · ${m.categoriasAtivas} categorias`}
+          hint={`${m.marcasAtivas} marcas · ${m.categoriasAtivas} categorias com produto`}
           icon="bag"
         />
         <StatCard
