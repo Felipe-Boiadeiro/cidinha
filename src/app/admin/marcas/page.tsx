@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Icon } from "@/components/ui/Icon";
-import { getBrands, getAllProducts, formatPrice } from "@/modules/catalog/data";
+import { getBrands, getAllProducts } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 import { calcularMetricas } from "@/modules/admin/metrics";
 
 export const metadata = { title: "Marcas" };

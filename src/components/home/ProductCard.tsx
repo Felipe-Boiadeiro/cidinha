@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { Badge, ProductBadgeTag } from "@/components/ui/Badge";
 import { Rating } from "@/components/ui/Rating";
-import { formatPrice } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 import type { ProductListItem } from "@/modules/catalog/types";
 import { cn } from "@/lib/cn";
 import { useFavorites } from "@/modules/favorites/store";

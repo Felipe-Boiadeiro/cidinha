@@ -1,5 +1,6 @@
 import type { CatalogRepository } from "./contract";
 import { criarSeedRepository } from "./seed-repository";
+import { criarPrismaRepository } from "./prisma-repository";
 
 export type { CatalogRepository } from "./contract";
 
@@ -11,8 +12,11 @@ export type { CatalogRepository } from "./contract";
  * string de conexão do Neon existir, basta defini-la — nenhuma linha de página
  * muda, porque as páginas consomem `data.ts`, que consome este seletor.
  *
- * A implementação Prisma entra aqui na próxima tarefa do plano.
+ * As duas implementações são julgadas pela MESMA suíte (`contract-suite.ts`),
+ * então trocar de origem não deve mudar o que a vitrine mostra.
  */
 export function obterRepositorio(): CatalogRepository {
-  return criarSeedRepository();
+  return process.env.DATABASE_URL
+    ? criarPrismaRepository()
+    : criarSeedRepository();
 }

@@ -6,7 +6,7 @@ import type {
   BenefitItem,
 } from "./types";
 import { PHOTO } from "./catalog-seed";
-import { obterRepositorio } from "./repository";
+import { obterRepositorio, type CatalogRepository } from "./repository";
 
 /**
  * CAMADA DE DADOS
@@ -57,28 +57,37 @@ export { categories, brands } from "./repository/seed-repository";
  * páginas não sabem que existe repositório — é o que permite ligar o Postgres
  * sem reescrever nenhuma página.
  */
-const repo = obterRepositorio();
+/**
+ * Criado sob demanda, não no carregamento do módulo: com DATABASE_URL
+ * definida, `obterRepositorio()` abre conexão com o Postgres, e fazer isso na
+ * importação penalizaria qualquer rota que nem consulta catálogo.
+ */
+let repoCache: CatalogRepository | undefined;
+function repo(): CatalogRepository {
+  repoCache ??= obterRepositorio();
+  return repoCache;
+}
 
 export async function getAllProducts(): Promise<ProductListItem[]> {
-  return repo.getAllProducts();
+  return repo().getAllProducts();
 }
 
 export async function getFeaturedProducts(limit = 8): Promise<ProductListItem[]> {
-  return (await repo.getAllProducts()).slice(0, limit);
+  return (await repo().getAllProducts()).slice(0, limit);
 }
 
 export async function getPromotionalProducts(limit = 12): Promise<ProductListItem[]> {
-  return (await repo.getAllProducts())
+  return (await repo().getAllProducts())
     .filter((p) => p.promotionalPrice !== undefined)
     .slice(0, limit);
 }
 
 export async function getProductsByCategory(slug: string): Promise<ProductListItem[]> {
-  return repo.getProductsByCategory(slug);
+  return repo().getProductsByCategory(slug);
 }
 
 export async function getProductsByBrand(slug: string): Promise<ProductListItem[]> {
-  return repo.getProductsByBrand(slug);
+  return repo().getProductsByBrand(slug);
 }
 
 /**
@@ -97,7 +106,7 @@ export async function getRelatedProducts(
   slug: string,
   limit = 4,
 ): Promise<ProductListItem[]> {
-  const todos = await repo.getAllProducts();
+  const todos = await repo().getAllProducts();
   const atual = todos.find((p) => p.slug === slug);
   if (!atual) return [];
 
@@ -108,23 +117,23 @@ export async function getRelatedProducts(
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
-  return repo.getProductBySlug(slug);
+  return repo().getProductBySlug(slug);
 }
 
 export async function getCategories(): Promise<Category[]> {
-  return repo.getCategories();
+  return repo().getCategories();
 }
 
 export async function getBrands(): Promise<Brand[]> {
-  return repo.getBrands();
+  return repo().getBrands();
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  return (await repo.getCategories()).find((c) => c.slug === slug) ?? null;
+  return (await repo().getCategories()).find((c) => c.slug === slug) ?? null;
 }
 
 export async function getBrandBySlug(slug: string): Promise<Brand | null> {
-  return (await repo.getBrands()).find((b) => b.slug === slug) ?? null;
+  return (await repo().getBrands()).find((b) => b.slug === slug) ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -163,9 +172,11 @@ export const benefits: BenefitItem[] = [
  */
 
 /** Formata valores em Real brasileiro. */
-export function formatPrice(value: number): string {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
+/*
+ * `formatPrice` NÃO é reexportado daqui.
+ *
+ * Vive em `./format`. Reexportar seria um atalho conveniente e uma armadilha:
+ * um componente de cliente importaria daqui, arrastaria `data.ts` para o
+ * pacote do navegador e, com DATABASE_URL definida, o driver do Postgres
+ * junto. Quem precisa formatar importa de `@/modules/catalog/format`.
+ */

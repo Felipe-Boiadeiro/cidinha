@@ -2,7 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Icon } from "@/components/ui/Icon";
-import { getAllProducts, formatPrice } from "@/modules/catalog/data";
+import { getAllProducts } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 import { applyCatalogQuery, type SortKey } from "@/modules/catalog/query";
 
 export const metadata = { title: "Produtos" };

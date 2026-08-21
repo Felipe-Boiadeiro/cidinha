@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
-import { formatPrice } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 import { cn } from "@/lib/cn";
 import type { ProductDetail } from "@/modules/catalog/types";
 import { whatsappUrl } from "@/lib/contato";

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatCard } from "@/components/admin/StatCard";
 import { Icon } from "@/components/ui/Icon";
-import { getAllProducts, formatPrice } from "@/modules/catalog/data";
+import { getAllProducts } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 import { calcularMetricas, produtosComEstoqueBaixo } from "@/modules/admin/metrics";
 
 export const metadata = { title: "Visão geral" };

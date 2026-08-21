@@ -3,11 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Icon } from "@/components/ui/Icon";
-import {
-  getProductBySlug,
-  getAllProducts,
-  formatPrice,
-} from "@/modules/catalog/data";
+import { getProductBySlug, getAllProducts } from "@/modules/catalog/data";
+import { formatPrice } from "@/modules/catalog/format";
 
 export const metadata = { title: "Detalhe do produto" };
 
