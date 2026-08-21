@@ -36,6 +36,7 @@ export default async function PromocoesPage({
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Aproveite"
           title="Promoções"
           description="Seleção com desconto por tempo limitado — o preço muda, o cuidado com a escolha não."

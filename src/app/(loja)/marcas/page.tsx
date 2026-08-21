@@ -26,6 +26,7 @@ export default async function MarcasPage() {
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Curadoria"
           title="Marcas que a gente confia"
           description="Trabalhamos apenas com marcas originais, escolhidas pela qualidade e pelo cuidado com quem usa."

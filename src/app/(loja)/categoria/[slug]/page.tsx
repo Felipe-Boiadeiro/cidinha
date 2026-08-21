@@ -81,7 +81,7 @@ export default async function CategoriaPage({
       />
 
       <div className="mt-6">
-        <SectionHeading eyebrow="Categoria" title={category.name} />
+        <SectionHeading as="h1" eyebrow="Categoria" title={category.name} />
       </div>
 
       <CatalogListing

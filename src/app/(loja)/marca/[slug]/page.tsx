@@ -83,6 +83,7 @@ export default async function MarcaPage({
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Marca"
           title={brand.name}
           description={brand.description}

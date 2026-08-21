@@ -43,7 +43,13 @@ export default function PrivacidadePage() {
       <p>
         Você pode solicitar acesso, correção ou exclusão dos seus dados a
         qualquer momento, além da portabilidade e da revogação de
-        consentimento. Basta entrar em contato pelos nossos canais.
+        consentimento.
+      </p>
+      <p>
+        Para exercer qualquer um deles, <a href="/contato">fale conosco</a>.
+        Respondemos em até <strong>15 dias</strong>, que é o prazo do artigo 19
+        da LGPD. Diga qual direito você quer exercer e o e-mail que usou nas
+        compras, para conseguirmos localizar seus dados.
       </p>
 
       <h2>Cookies</h2>

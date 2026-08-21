@@ -38,7 +38,7 @@ export function FavoritesList({ products }: { products: ProductListItem[] }) {
         <strong className="font-semibold text-ink">{count}</strong>{" "}
         {count === 1 ? "produto salvo" : "produtos salvos"}
       </p>
-      <ProductGrid products={favorites} priorityCount={4} />
+      <ProductGrid products={favorites} priorityCount={4} titleAs="h2" />
     </>
   );
 }

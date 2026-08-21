@@ -32,6 +32,7 @@ export default async function CatalogoPage({
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Tudo em um lugar"
           title="Catálogo completo"
           description="Use os filtros para encontrar o que combina com a sua rotina."

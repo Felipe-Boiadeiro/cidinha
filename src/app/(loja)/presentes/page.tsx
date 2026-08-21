@@ -52,6 +52,7 @@ export default async function PresentesPage() {
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Para presentear"
           title="Presentes por faixa de preço"
           description="Separamos por quanto você quer investir — do mimo simples ao presente de data especial."

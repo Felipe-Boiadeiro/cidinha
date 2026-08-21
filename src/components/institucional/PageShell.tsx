@@ -32,7 +32,12 @@ export function InstitutionalShell({
       />
 
       <div className="mt-6">
-        <SectionHeading eyebrow={eyebrow} title={title} description={description} />
+        <SectionHeading
+          as="h1"
+          eyebrow={eyebrow}
+          title={title}
+          description={description}
+        />
       </div>
 
       {notice && (

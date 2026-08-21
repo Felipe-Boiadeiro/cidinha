@@ -27,12 +27,28 @@ import { useFavorites } from "@/modules/favorites/store";
 type CartState = "idle" | "loading" | "added";
 
 interface ProductCardProps {
+  /**
+   * Nível do título do card.
+   *
+   * `h3` por padrão, que é o caso da Home: o card fica sob um `h2` de seção
+   * ("Produtos em destaque"). Nas páginas de LISTAGEM — catálogo, categoria,
+   * marca, busca, favoritos — não existe seção intermediária: o card vem
+   * direto sob o `h1` da página, e manter `h3` pularia o nível 2.
+   *
+   * Pular degrau quebra a navegação por títulos de quem usa leitor de tela,
+   * que é como essas pessoas varrem uma página longa.
+   */
+  titleAs?: "h2" | "h3";
   product: ProductListItem;
   /** Prioriza o carregamento da imagem (usar apenas nos primeiros do grid). */
   priority?: boolean;
 }
 
-export function ProductCard({ product, priority }: ProductCardProps) {
+export function ProductCard({
+  product,
+  priority,
+  titleAs: TituloDoCard = "h3",
+}: ProductCardProps) {
   const { has, toggle } = useFavorites();
   const favorited = has(product.id);
   const [cartState, setCartState] = useState<CartState>("idle");
@@ -104,14 +120,14 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           {product.brandName}
         </p>
 
-        <h3 className="mt-1.5 font-display text-base leading-snug sm:text-lg">
+        <TituloDoCard className="mt-1.5 font-display text-base leading-snug sm:text-lg">
           <Link
             href={`/produto/${product.slug}`}
             className="transition-colors hover:text-brand-primary-hover"
           >
             {product.name}
           </Link>
-        </h3>
+        </TituloDoCard>
 
         {product.shortDescription && (
           <p className="mt-1 text-xs text-ink-muted">

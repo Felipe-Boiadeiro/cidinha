@@ -29,6 +29,7 @@ export default async function CategoriasPage() {
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Navegue por"
           title="Categorias"
           description="Encontre o que você procura entre nossas seleções de beleza e autocuidado."

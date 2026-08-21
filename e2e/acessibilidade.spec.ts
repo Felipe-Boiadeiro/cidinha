@@ -111,3 +111,35 @@ test("o link de pular para o conteúdo aparece ao focar", async ({ page }) => {
   await expect(pular).toBeFocused();
   await expect(pular).toBeVisible();
 });
+
+/**
+ * Estrutura de títulos.
+ *
+ * Roda FORA do filtro WCAG do resto deste arquivo, de propósito.
+ * `page-has-heading-one` é classificada pelo axe como boa prática, não como
+ * critério WCAG AA — então o filtro por `wcag2aa` nunca a executou, e 8 rotas
+ * ficaram sem `h1` nenhum sem que a auditoria acusasse: as 7 institucionais,
+ * o catálogo, a busca, favoritos, promoções, presentes, categorias, marcas, e
+ * as páginas de categoria e de marca.
+ *
+ * Ligar `best-practice` inteiro traria dezenas de regras opinativas. Estas
+ * duas são estruturais e verificáveis: toda página tem um `h1` que a nomeia, e
+ * os níveis descem sem pular degrau.
+ */
+const REGRAS_DE_TITULO = ["page-has-heading-one", "heading-order"];
+
+for (const rota of ROTAS) {
+  test(`${rota.nome} tem estrutura de títulos correta`, async ({ page }) => {
+    await page.goto(rota.url);
+
+    const resultado = await new AxeBuilder({ page })
+      .withRules(REGRAS_DE_TITULO)
+      .analyze();
+
+    const detalhes = resultado.violations
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)
+      .join("\n");
+
+    expect(resultado.violations, `${rota.nome}\n${detalhes}`).toEqual([]);
+  });
+}

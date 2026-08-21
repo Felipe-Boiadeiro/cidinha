@@ -104,7 +104,7 @@ export function CatalogListing({
 
         <div className="mt-6">
           {result.items.length > 0 ? (
-            <ProductGrid products={result.items} priorityCount={4} />
+            <ProductGrid products={result.items} priorityCount={4} titleAs="h2" />
           ) : (
             <EmptyState
               icon="search"

@@ -13,10 +13,13 @@ import type { ProductListItem } from "@/modules/catalog/types";
 export function ProductGrid({
   products,
   priorityCount = 0,
+  titleAs,
 }: {
   products: ProductListItem[];
   /** Quantos cards carregam a imagem com prioridade (acima da dobra). */
   priorityCount?: number;
+  /** Repassado ao card: `h2` quando a grade é o conteúdo principal da página. */
+  titleAs?: "h2" | "h3";
 }) {
   if (products.length === 0) {
     return (
@@ -66,7 +69,11 @@ export function ProductGrid({
     >
       {products.map((product, index) => (
         <li key={product.id} className="flex">
-          <ProductCard product={product} priority={index < priorityCount} />
+          <ProductCard
+            product={product}
+            priority={index < priorityCount}
+            titleAs={titleAs}
+          />
         </li>
       ))}
     </ul>

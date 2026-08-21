@@ -33,6 +33,7 @@ export default async function BuscaPage({
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow={term ? `${results.length} resultado${results.length === 1 ? "" : "s"}` : "Busca"}
           title={term ? `Resultados para "${term}"` : "O que você procura?"}
         />
@@ -74,7 +75,7 @@ export default async function BuscaPage({
             </div>
           </div>
         ) : (
-          <ProductGrid products={results} priorityCount={4} />
+          <ProductGrid products={results} priorityCount={4} titleAs="h2" />
         )}
       </div>
     </div>

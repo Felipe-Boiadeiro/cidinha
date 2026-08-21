@@ -21,6 +21,7 @@ export default async function FavoritosPage() {
 
       <div className="mt-6">
         <SectionHeading
+          as="h1"
           eyebrow="Sua lista"
           title="Meus favoritos"
           description="Os produtos que você guardou para decidir com calma."

@@ -5,6 +5,16 @@ import { cn } from "@/lib/cn";
 /**
  * Cabeçalho de seção — padrão editorial recorrente da marca:
  * micro-rótulo em caixa alta, título serifado e ornamento de estrela.
+ *
+ * O NÍVEL do título é escolhido por quem usa. Por padrão é `h2`, que é o caso
+ * comum: uma seção dentro de uma página que já tem seu `h1`. Quando este
+ * componente carrega o título DA PÁGINA — como no catálogo e nas páginas
+ * institucionais — quem chama passa `as="h1"`.
+ *
+ * Isto existia como defeito: o componente cravava `h2`, e as 7 páginas
+ * institucionais mais o catálogo ficavam sem `h1` nenhum. A auditoria de
+ * acessibilidade não pegou porque `page-has-heading-one` é regra de boa
+ * prática no axe, e o filtro do projeto é por WCAG AA.
  */
 interface SectionHeadingProps {
   eyebrow?: string;
@@ -15,6 +25,8 @@ interface SectionHeadingProps {
   align?: "left" | "center";
   id?: string;
   className?: string;
+  /** Nível do título. `h1` quando este for o título da página. */
+  as?: "h1" | "h2";
 }
 
 export function SectionHeading({
@@ -25,6 +37,7 @@ export function SectionHeading({
   align = "left",
   id,
   className,
+  as: Titulo = "h2",
 }: SectionHeadingProps) {
   const centered = align === "center";
 
@@ -48,9 +61,9 @@ export function SectionHeading({
             <span className="text-eyebrow">{eyebrow}</span>
           </p>
         )}
-        <h2 id={id} className="mt-3 text-2xl sm:text-3xl">
+        <Titulo id={id} className="mt-3 text-2xl sm:text-3xl">
           {title}
-        </h2>
+        </Titulo>
         {description && (
           <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
             {description}
