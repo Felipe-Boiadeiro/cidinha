@@ -19,19 +19,32 @@ const IMG = "https://images.unsplash.com/photo-";
 const SQ = "?w=800&h=800&fit=crop&q=80";
 
 /** Fotos verificadas (HTTP 200 + inspeção visual). */
+/**
+ * Fotografia provisória (ADR-012). TODA imagem aqui foi conferida em tamanho
+ * grande: nenhuma exibe nome de marca legível.
+ *
+ * FORAM REMOVIDAS cinco fotos que exibiam marcas de terceiros em letras
+ * legíveis, usadas como se fossem produtos de Natura, Eudora e O Boticário:
+ * Glossier, Nécessaire, Faberlic/Bioglow, NEAUTHY e MENDER (esta última ainda
+ * estampando "CBD"). Numa loja no ar isso é produto de uma marca anunciado
+ * como de outra.
+ *
+ * REGRA PARA QUEM FOR ACRESCENTAR FOTO: abra a imagem em pelo menos 1000px e
+ * leia os rótulos. Descritor genérico ("vitamin C face serum") pode ficar;
+ * nome de marca, não. Em miniatura o texto some e o problema passa.
+ *
+ * Sobraram 10 fotos para 18 produtos, então algumas se repetem. A repetição é
+ * distribuída de modo que dois produtos com a mesma foto nunca caiam na mesma
+ * categoria — assim nenhuma página de categoria mostra imagem duplicada.
+ */
 export const PHOTO = {
   amberPedestal: "1608571423902-eed4a5ad8108",
   amberGroupDark: "1631730359585-38a4935cbec4",
   oilEucalyptus: "1617897903246-719242758050",
-  stonesGreenery: "1612817288484-6f916006741a",
-  handCreamCoral: "1601049541289-9b1b7bbbfe19",
   handSerum: "1620916297397-a4a5402a3c6c",
   jadeRoller: "1600428877878-1a0fd85beda8",
-  orangeTubes: "1615397349754-cfa2066a298e",
-  whiteLotion: "1620916566398-39f1143ab7be",
   brushes: "1596462502278-27bfdc403348",
   powderPot: "1503236823255-94609f598e71",
-  serumsCream: "1585652757141-8837d676fac8",
   hairDryer: "1522338140262-f46f5913618a",
   oilOnSkin: "1573461160327-b450ce3d8e7f",
   amberVials: "1602928321679-560bb453f190",
@@ -78,7 +91,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Eudora",
     brandSlug: "eudora",
     categorySlug: "perfumes",
-    image: img(PHOTO.serumsCream, "Frascos de fragrância sobre papel de seda em tom creme"),
+    image: img(PHOTO.amberVials, "Frascos de vidro âmbar alinhados sobre superfície clara, mostrando a cor do líquido"),
     price: 159.9,
     promotionalPrice: 119.9,
     variantLabel: "100ml",
@@ -109,7 +122,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Eudora",
     brandSlug: "eudora",
     categorySlug: "skincare",
-    image: img(PHOTO.orangeTubes, "Dois frascos de sérum facial em tom coral apoiados sobre tecido branco"),
+    image: img(PHOTO.handSerum, "Mãos segurando um frasco de sérum facial com conta-gotas, sobre tecido claro"),
     price: 159.9,
     promotionalPrice: 129.9,
     variantLabel: "30ml",
@@ -124,7 +137,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "skincare",
-    image: img(PHOTO.handCreamCoral, "Mão segurando pote de creme facial sobre fundo em tom coral suave"),
+    image: img(PHOTO.oilEucalyptus, "Frasco com conta-gotas sobre bandeja de madeira clara, ao lado de ramo de eucalipto"),
     price: 135.9,
     variantLabel: "40g",
     badge: "mais-vendido",
@@ -138,7 +151,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Avon",
     brandSlug: "avon",
     categorySlug: "skincare",
-    image: img(PHOTO.handSerum, "Mãos segurando frasco de solução facial sobre tecido claro"),
+    image: img(PHOTO.amberPedestal, "Frasco de vidro âmbar sobre pedestal de madeira, em luz natural"),
     price: 59.9,
     variantLabel: "200ml",
     inStock: true,
@@ -151,7 +164,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "skincare",
-    image: img(PHOTO.amberVials, "Frascos âmbar de sérum facial alinhados sobre superfície de mármore claro"),
+    image: img(PHOTO.amberVials, "Frascos de vidro âmbar alinhados, com o líquido visível contra o fundo"),
     price: 89.9,
     variantLabel: "30ml",
     inStock: false,
@@ -166,7 +179,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Avon",
     brandSlug: "avon",
     categorySlug: "corpo",
-    image: img(PHOTO.whiteLotion, "Bisnaga branca de loção corporal apoiada sobre tecido branco amassado"),
+    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo sobre a pele, em luz quente"),
     price: 74.9,
     variantLabel: "400ml",
     inStock: true,
@@ -179,7 +192,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "corpo",
-    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo corporal sobre a pele, em luz quente"),
+    image: img(PHOTO.handSerum, "Mãos segurando um frasco de óleo com conta-gotas, sobre tecido claro"),
     price: 119.9,
     variantLabel: "150ml",
     badge: "edicao-limitada",
@@ -193,7 +206,7 @@ export const catalog: ProductListItem[] = [
     brandName: "O Boticário",
     brandSlug: "o-boticario",
     categorySlug: "corpo",
-    image: img(PHOTO.stonesGreenery, "Frasco de esfoliante cercado por pedras naturais e folhagem verde"),
+    image: img(PHOTO.powderPot, "Pote aberto com pó de textura fina em tom rosado, com pincel apoiado"),
     price: 94.9,
     promotionalPrice: 69.9,
     variantLabel: "200g",
@@ -208,7 +221,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Avon",
     brandSlug: "avon",
     categorySlug: "corpo",
-    image: img(PHOTO.handCreamCoral, "Mão aplicando creme nutritivo, fundo em tom coral suave"),
+    image: img(PHOTO.amberGroupDark, "Conjunto de frascos âmbar sobre superfície escura, com luz quente"),
     price: 39.9,
     variantLabel: "75g",
     inStock: true,
@@ -250,7 +263,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Vult",
     brandSlug: "vult",
     categorySlug: "maquiagem",
-    image: img(PHOTO.serumsCream, "Frascos de base líquida sobre papel de seda em tom creme"),
+    image: img(PHOTO.oilEucalyptus, "Frasco com conta-gotas sobre bandeja de madeira clara, ao lado de ramo de eucalipto"),
     price: 69.9,
     variantLabel: "30ml",
     inStock: true,
@@ -265,7 +278,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Eudora",
     brandSlug: "eudora",
     categorySlug: "cabelos",
-    image: img(PHOTO.whiteLotion, "Pote branco de máscara capilar apoiado sobre tecido claro"),
+    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo sobre a pele, em luz quente"),
     price: 109.9,
     variantLabel: "300g",
     inStock: true,
@@ -295,7 +308,7 @@ export const catalog: ProductListItem[] = [
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "kits",
-    image: img(PHOTO.stonesGreenery, "Composição de produtos de autocuidado com pedras naturais e folhagem"),
+    image: img(PHOTO.brushes, "Conjunto de pincéis de maquiagem dispostos sobre fundo bege claro"),
     price: 389.9,
     promotionalPrice: 299.9,
     variantLabel: "5 itens",
@@ -323,7 +336,7 @@ export const productDetails: Record<
       "Uma fragrância envolvente que abre em notas cítricas e se assenta em âmbar e madeiras. Foi escolhida para quem gosta de perfume marcante sem excesso — daqueles que ficam na memória de quem passa por perto. A projeção é moderada e a fixação acompanha o dia inteiro.",
     extraImages: [
       { id: PHOTO.amberGroupDark, altText: "Frasco de perfume fotografado sobre superfície escura com luz quente" },
-      { id: PHOTO.serumsCream, altText: "Embalagem do perfume apoiada sobre papel de seda claro" },
+      { id: PHOTO.amberVials, altText: "Frascos de vidro âmbar alinhados, mostrando a cor do líquido" },
     ],
     variants: [
       { id: "v1", label: "50ml", price: 189.9, promotionalPrice: 149.9, inStock: true },
