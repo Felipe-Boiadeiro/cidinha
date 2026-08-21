@@ -18,12 +18,30 @@ import { whatsappUrl } from "@/lib/contato";
  * precisa saber que o preço mudou ao selecionar outro tamanho.
  */
 export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
-  const firstAvailable =
-    product.variants.findIndex((v) => v.inStock) >= 0
-      ? product.variants.findIndex((v) => v.inStock)
-      : 0;
+  /**
+   * Começa na variação QUE O CARD ANUNCIOU, não na primeira da lista.
+   *
+   * `product.variantLabel` é o tamanho cujo preço aparece no card do catálogo.
+   * Abrindo em outra variação, quem clicava num card de R$ 189,90 chegava numa
+   * página marcando R$ 149,90 — e o "de R$ 249,90" virava "de R$ 189,90".
+   * Preço diferente do anunciado quebra confiança mesmo quando é mais barato,
+   * porque o visitante deixa de saber qual dos dois vale.
+   *
+   * Se a variação anunciada estiver esgotada, cai para a primeira disponível:
+   * abrir num tamanho que não dá para comprar seria pior.
+   */
+  const indiceAnunciado = product.variants.findIndex(
+    (v) => v.label === product.variantLabel && v.inStock,
+  );
+  const primeiraDisponivel = product.variants.findIndex((v) => v.inStock);
+  const inicial =
+    indiceAnunciado >= 0
+      ? indiceAnunciado
+      : primeiraDisponivel >= 0
+        ? primeiraDisponivel
+        : 0;
 
-  const [selected, setSelected] = useState(firstAvailable);
+  const [selected, setSelected] = useState(inicial);
   const [cartState, setCartState] = useState<"idle" | "loading" | "added">("idle");
 
   const variant = product.variants[selected];
@@ -53,7 +71,7 @@ export function ProductPurchasePanel({ product }: { product: ProductDetail }) {
             {discount && <Badge variant="desconto">{discount}% OFF</Badge>}
           </p>
         )}
-        <p className="mt-1 font-display text-4xl text-brand-primary">
+        <p className="preco mt-1 font-display text-4xl text-brand-primary">
           {formatPrice(price)}
         </p>
         <p className="mt-1 text-sm text-ink-muted">

@@ -109,18 +109,13 @@ export function Footer() {
                   </a>
                 </li>
               )}
-              {whatsapp && (
-                <li>
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex size-11 items-center justify-center rounded-sm transition-colors hover:bg-ink-inverse/10"
-                  >
-                    <Icon name="whatsapp" size={20} title="WhatsApp da Cidinha" />
-                  </a>
-                </li>
-              )}
+              {/*
+                O WhatsApp NÃO entra aqui. Esta lista é de perfis sociais, e o
+                WhatsApp já aparece logo acima como link rotulado
+                ("Atendimento pelo WhatsApp"). Com o Instagram ainda oculto por
+                falta do @, manter os dois deixava um ícone solto apontando
+                para a mesma URL do link imediatamente anterior.
+              */}
             </ul>
           </div>
 

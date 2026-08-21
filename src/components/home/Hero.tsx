@@ -36,14 +36,16 @@ export function Hero() {
       <div className="container-brand relative grid items-center gap-10 py-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:py-20">
         {/* ---------------- Coluna de texto ---------------- */}
         <div className="max-w-xl">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-brand-accent px-4 py-2 text-brand-primary">
-            <Icon name="sparkle" size={12} className="text-brand-accent" />
-            <span className="text-eyebrow">Beleza · Escolha · Confiança</span>
-          </p>
-
+          {/*
+            Aqui existia um selo com "Beleza · Escolha · Confiança".
+            Removido: é a tagline OFICIAL, e a logo — que fica cerca de 60px
+            acima, no cabeçalho — já a imprime. Ler a mesma frase duas vezes
+            na primeira dobra não reforça a marca, gasta o espaço mais caro da
+            página. A tagline continua na logo e no rodapé.
+          */}
           <h1
             id="hero-titulo"
-            className="mt-6 text-4xl leading-[1.08] text-brand-primary sm:text-5xl 2xl:text-6xl"
+            className="text-4xl leading-[1.08] text-brand-primary sm:text-5xl 2xl:text-6xl"
           >
             Cuidados que
             <br />

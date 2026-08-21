@@ -61,17 +61,42 @@ test("página de produto expõe preço e trilha de navegação", async ({
   await expect(trilha.getByRole("link", { name: "Início" })).toBeVisible();
 });
 
+test("a página abre na variação que o card anunciou", async ({ page }) => {
+  // O card do catálogo anuncia o preço do tamanho em `variantLabel` (75ml
+  // neste produto). Abrindo em outra variação, quem clicava num card de
+  // R$ 189,90 chegava numa página marcando R$ 149,90 — preço diferente do
+  // anunciado quebra confiança mesmo quando é mais barato.
+  await page.goto("/catalogo");
+
+  const card = page.getByRole("article").filter({ hasText: "Essência Âmbar" });
+  const precoNoCard = await card
+    .locator("p")
+    .filter({ hasText: /^R\$/ })
+    .last()
+    .innerText();
+
+  await page.goto("/produto/deo-parfum-essencia-ambar");
+  const precoNaPagina = await page
+    .locator("main p")
+    .filter({ hasText: /^R\$/ })
+    .nth(1)
+    .innerText();
+
+  expect(precoNaPagina.trim()).toBe(precoNoCard.trim());
+});
+
 test("trocar a variação atualiza o preço exibido", async ({ page }) => {
   await page.goto("/produto/deo-parfum-essencia-ambar");
 
-  const precos = page.locator("p").filter({ hasText: /^R\$/ });
-  const precoInicial = await precos.first().innerText();
+  const precos = page.locator("main p").filter({ hasText: /^R\$/ });
+  const precoInicial = await precos.nth(1).innerText();
 
-  // Este produto tem variações com preços diferentes no seed.
-  await page.getByText("75ml", { exact: true }).click();
+  // 50ml não é a variação inicial (a página abre em 75ml, a anunciada),
+  // então clicar nela precisa mudar o preço.
+  await page.getByText("50ml", { exact: true }).click();
 
   await expect(async () => {
-    expect(await precos.first().innerText()).not.toBe(precoInicial);
+    expect(await precos.nth(1).innerText()).not.toBe(precoInicial);
   }).toPass({ timeout: 3000 });
 });
 

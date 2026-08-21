@@ -72,8 +72,21 @@ export async function getAllProducts(): Promise<ProductListItem[]> {
   return repo().getAllProducts();
 }
 
+/**
+ * Destaques da Home — EXCLUI quem tem preço promocional.
+ *
+ * A Home mostra "Produtos em destaque" e "Ofertas da semana" no mesmo scroll.
+ * Sem esta exclusão as duas seções se sobrepunham: 3 dos 4 itens das ofertas
+ * já tinham aparecido nos destaques, e o visitante via o mesmo produto duas
+ * vezes na mesma página.
+ *
+ * Separar por critério — curadoria aqui, desconto lá — torna a sobreposição
+ * impossível por construção, em vez de depender de sorte na ordem do seed.
+ */
 export async function getFeaturedProducts(limit = 8): Promise<ProductListItem[]> {
-  return (await repo().getAllProducts()).slice(0, limit);
+  return (await repo().getAllProducts())
+    .filter((p) => p.promotionalPrice === undefined)
+    .slice(0, limit);
 }
 
 export async function getPromotionalProducts(limit = 12): Promise<ProductListItem[]> {

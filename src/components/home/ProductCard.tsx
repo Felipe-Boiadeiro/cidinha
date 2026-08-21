@@ -143,7 +143,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
             </p>
           )}
 
-          <p className="mt-1 font-display text-xl text-brand-primary sm:text-2xl">
+          <p className="preco mt-1 font-display text-xl text-brand-primary sm:text-2xl">
             {formatPrice(currentPrice)}
           </p>
         </div>
