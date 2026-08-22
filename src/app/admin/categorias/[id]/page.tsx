@@ -67,7 +67,7 @@ export default async function AdminCategoriaDetalhe({
                *
                * Um botao que estoura erro depois do clique faria a dona
                * descobrir o problema no pior momento. Aqui ela ve a contagem
-               * antes, e o link ja abre a lista filtrada por esta categoria —
+               * antes, e o link já abre a lista filtrada por esta categoria —
                * que e exatamente onde ela precisa ir para mover os produtos.
                */}
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">

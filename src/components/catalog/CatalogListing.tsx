@@ -8,7 +8,7 @@ import { priceRangeToBounds } from "@/modules/catalog/filters";
 import type { Brand, Category, ProductListItem } from "@/modules/catalog/types";
 
 /**
- * Listagem de produtos com filtros, ordenação e paginação.
+ * Listagem de produtos com filtros, ordenação e páginação.
  *
  * Usada por catálogo, categoria, marca e promoções — as quatro têm a mesma
  * mecânica e só mudam a origem dos produtos e o caminho base da URL.
@@ -79,7 +79,7 @@ export function CatalogListing({
     },
   });
 
-  // Parâmetros repassados aos links de paginação, para o filtro não sumir
+  // Parâmetros repassados aos links de páginação, para o filtro não sumir
   // ao trocar de página.
   const paginationParams: Record<string, string | undefined> = {
     sort: sort === "relevancia" ? undefined : sort,

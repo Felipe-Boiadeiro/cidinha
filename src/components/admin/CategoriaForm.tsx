@@ -56,7 +56,7 @@ export function CategoriaForm({
   >(salvarCategoria, {});
   const prefixo = useId();
 
-  // Mesma razao do formulario de produto: o React reseta os campos apos a
+  // Mesma razão do formulario de produto: o React reseta os campos após a
   // action, e sem devolver o digitado a recusa apagaria o que foi escrito.
   const devolvidos = estado.valores;
   const atuais = devolvidos

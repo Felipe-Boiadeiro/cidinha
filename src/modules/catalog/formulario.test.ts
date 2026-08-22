@@ -161,14 +161,14 @@ describe("lerValoresBrutos", () => {
   /*
    * O QUE ESTES CASOS PROTEGEM — e o bug que os motivou:
    *
-   * O React 19 RESETA os campos nao controlados depois que uma action roda.
-   * Numa recusa de validacao, o formulario voltava aos valores padrao e a dona
-   * perdia tudo que tinha digitado, menos as imagens (que sao controladas por
+   * O React 19 RESETA os campos não controlados depois que uma action roda.
+   * Numa recusa de validação, o formulario voltava aos valores padrao e a dona
+   * perdia tudo que tinha digitado, menos as imagens (que são controladas por
    * estado). Preencher um cadastro longo, errar um campo e recomecar do zero.
    *
    * A correcao e a action devolver o que foi digitado, para virar o novo
    * defaultValue. Estes casos garantem que o que volta e exatamente o que
-   * entrou — inclusive o preco COMO FOI ESCRITO, com virgula.
+   * entrou — inclusive o preço COMO FOI ESCRITO, com virgula.
    */
   const base = {
     nome: "Base Líquida",

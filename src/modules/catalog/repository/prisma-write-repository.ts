@@ -96,9 +96,9 @@ export function criarPrismaWriteRepository(): CatalogWriteRepository {
           categoriaNome: linha.category.name,
           marcaNome: linha.brand.name,
           preco: v ? numero(v.price) : 0,
-          // O painel mostra o valor GUARDADO, ligado ou nao — e a coluna de
-          // situacao que diz se ele esta valendo. Esconde-lo aqui faria a dona
-          // achar que perdeu o numero ao desligar a promocao.
+          // O painel mostra o valor GUARDADO, ligado ou não — e a coluna de
+          // situação que diz se ele esta valendo. Esconde-lo aqui faria a dona
+          // achar que perdeu o número ao desligar a promocao.
           precoPromocional:
             v?.promotionalPrice === null || v?.promotionalPrice === undefined
               ? undefined

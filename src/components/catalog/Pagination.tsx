@@ -3,7 +3,7 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
 /**
- * Paginação.
+ * Páginação.
  *
  * São links reais (`<a href>`), não botões com JavaScript: cada página do
  * catálogo tem URL própria, compartilhável e indexável, e funciona com

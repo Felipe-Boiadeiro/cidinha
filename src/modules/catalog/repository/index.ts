@@ -25,15 +25,15 @@ export function obterRepositorio(): CatalogRepository {
 }
 
 /**
- * Repositorio de ESCRITA — ou `null` quando nao ha onde gravar.
+ * Repositorio de ESCRITA — ou `null` quando não ha onde gravar.
  *
- * Nao existe versao em memoria, e a ausencia e a resposta certa: escrita em
- * memoria some no request seguinte, e na Vercel cada request pode cair em
+ * Não existe versão em memória, e a ausencia e a resposta certa: escrita em
+ * memória some no request seguinte, e na Vercel cada request pode cair em
  * outra instancia. O painel leria "salvo" e nada teria sido salvo.
  *
  * O `null` e o que mantem o painel INTACTO sem banco: as telas o consultam e,
- * quando nao ha, renderizam o formulario desabilitado com o motivo — o mesmo
- * tratamento que ja usavam antes desta funcionalidade existir.
+ * quando não ha, renderizam o formulario desabilitado com o motivo — o mesmo
+ * tratamento que já usavam antes desta funcionalidade existir.
  */
 export function obterRepositorioDeEscrita(): CatalogWriteRepository | null {
   return process.env.DATABASE_URL ? criarPrismaWriteRepository() : null;

@@ -58,6 +58,12 @@ const ROTAS: Rota[] = [
   { nome: "Admin — estoque", url: "/admin/estoque", comSessao: true },
   { nome: "Admin — categorias", url: "/admin/categorias", comSessao: true },
   { nome: "Admin — marcas", url: "/admin/marcas", comSessao: true },
+  // Telas de escrita. Sem banco elas renderizam o formulário desabilitado,
+  // que é justamente o estado em que a maioria das pessoas vai encontrá-las —
+  // e um formulário desabilitado tem os mesmos deveres de rótulo e contraste.
+  { nome: "Admin — novo produto", url: "/admin/produtos/novo", comSessao: true },
+  { nome: "Admin — nova categoria", url: "/admin/categorias/nova", comSessao: true },
+  { nome: "Admin — editar categoria", url: "/admin/categorias/cat-1", comSessao: true },
 ];
 
 /**

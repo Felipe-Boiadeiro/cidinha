@@ -1,7 +1,7 @@
 import type { ProductListItem } from "./types";
 
 /**
- * Consulta de catálogo — filtro, ordenação, paginação e busca.
+ * Consulta de catálogo — filtro, ordenação, páginação e busca.
  *
  * Funções puras, sem React e sem acesso a dados: recebem a lista e devolvem
  * o resultado. Isso mantém a regra de negócio testável sem DOM e evita
@@ -71,8 +71,8 @@ export function effectivePrice(product: ProductListItem): number {
  * Remove acentos e caixa, para busca tolerante ao que a pessoa digita.
  *
  * Exportada porque o painel busca pela mesma regra. Duas normalizacoes
- * diferentes fariam "serum" achar o produto na loja e nao acha-lo no painel —
- * e ninguem associaria a causa.
+ * diferentes fariam "serum" achar o produto na loja e não acha-lo no painel —
+ * e ninguém associaria a causa.
  */
 export function normalizarBusca(value: string): string {
   return value

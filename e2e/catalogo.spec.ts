@@ -18,7 +18,7 @@ async function painelDeFiltros(page: Page) {
 }
 
 /**
- * Catálogo: filtros, ordenação, paginação e busca.
+ * Catálogo: filtros, ordenação, páginação e busca.
  *
  * Estes casos cobrem justamente onde uma regressão passa despercebida —
  * o filtro que some da URL, a ordenação que não volta para a primeira

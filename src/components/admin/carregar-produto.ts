@@ -142,8 +142,8 @@ export async function carregarProduto(
  *
  * Com banco, vem de `listarProdutosDoPainel`, que enxerga rascunho e
  * arquivado. Sem banco, e derivada da vitrine — que so tem publicado, e por
- * isso todo item aparece como `active`. Nao e disfarce: sem banco nao existe
- * rascunho para mostrar, porque nao existe onde cria-lo.
+ * isso todo item aparece como `active`. Não e disfarce: sem banco não existe
+ * rascunho para mostrar, porque não existe onde cria-lo.
  */
 export async function listarProdutosDoPainelOuVitrine(): Promise<ProdutoDoPainel[]> {
   const escrita = obterRepositorioDeEscrita();

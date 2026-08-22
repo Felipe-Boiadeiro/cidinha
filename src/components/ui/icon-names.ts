@@ -1,12 +1,12 @@
 /**
- * Nomes de icone do design system — FONTE UNICA.
+ * Nomes de icone do design system — FONTE ÚNICA.
  *
- * Vive fora de `Icon.tsx` porque quem valida nao pode importar o componente:
+ * Vive fora de `Icon.tsx` porque quem valida não pode importar o componente:
  * `validacao.ts` e um modulo puro, e arrastar React para dentro dele o
- * tornaria impossivel de testar sem DOM.
+ * tornaria impossível de testar sem DOM.
  *
- * Array em vez de so um tipo porque a validacao precisa da lista EM TEMPO DE
- * EXECUCAO — um `type` desaparece na compilacao e nao serve para conferir o
+ * Array em vez de so um tipo porque a validação precisa da lista EM TEMPO DE
+ * EXECUCAO — um `type` desaparece na compilacao e não serve para conferir o
  * que a dona escolheu no formulario.
  */
 export const NOMES_DE_ICONE = [
@@ -40,7 +40,7 @@ export const NOMES_DE_ICONE = [
   "mail",
   "phone",
 
-  // Acoes do painel. Entraram com a area de gestao de produtos: sao os unicos
+  // Ações do painel. Entraram com a area de gestao de produtos: são os unicos
   // icones do conjunto que nunca aparecem na vitrine.
   "plus",
   "pencil",

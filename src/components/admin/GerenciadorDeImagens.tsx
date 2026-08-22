@@ -89,7 +89,10 @@ export function GerenciadorDeImagens({
             key={i}
             className="rounded-lg border border-border bg-surface-raised p-4"
           >
-            <div className="flex flex-col gap-4 sm:flex-row">
+            {/* Miniatura AO LADO, inclusive no celular. Empilhada, uma prévia
+                vazia ocupava quase meia tela de rolagem, e um produto com
+                quatro fotos virava uma página inteira de quadrados cinzas. */}
+            <div className="flex gap-3 sm:gap-4">
               <Previsualizacao url={imagem.url} capa={i === 0} />
 
               <div className="min-w-0 flex-1 space-y-3">
@@ -216,18 +219,20 @@ function Previsualizacao({ url, capa }: { url: string; capa: boolean }) {
   const vazio = url.trim() === "";
 
   return (
-    <div className="w-full shrink-0 sm:w-40">
+    <div className="w-24 shrink-0 sm:w-40">
       <div className="relative aspect-square overflow-hidden rounded-sm border border-border bg-surface-sunken">
         {vazio ? (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink-muted">
-            <Icon name="image" size={24} />
-            <span className="text-2xs uppercase tracking-[0.1em]">Sem imagem</span>
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-ink-muted">
+            <Icon name="image" size={20} />
+            <span className="text-center text-[0.5625rem] uppercase leading-tight tracking-[0.08em]">
+              Sem imagem
+            </span>
           </span>
         ) : falhou ? (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-3 text-center text-error-700">
-            <Icon name="close" size={22} />
-            <span className="text-2xs leading-snug">
-              Não foi possível carregar esta imagem
+          <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-2 text-center text-error-700">
+            <Icon name="close" size={20} />
+            <span className="text-[0.5625rem] leading-tight">
+              Não foi possível carregar
             </span>
           </span>
         ) : (
@@ -245,8 +250,8 @@ function Previsualizacao({ url, capa }: { url: string; capa: boolean }) {
       </div>
 
       {capa && (
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.1em] text-brand-primary">
-          <Icon name="check" size={13} />
+        <p className="mt-1.5 flex items-center justify-center gap-1 text-[0.5625rem] font-semibold uppercase tracking-[0.1em] text-brand-primary">
+          <Icon name="check" size={12} />
           Capa
         </p>
       )}

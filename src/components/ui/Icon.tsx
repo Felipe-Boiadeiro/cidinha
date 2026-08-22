@@ -15,7 +15,7 @@ import type { SVGProps } from "react";
 
 import type { IconName } from "./icon-names";
 
-// Reexportado para nao quebrar os 20+ imports que ja apontam para aqui.
+// Reexportado para não quebrar os 20+ imports que já apontam para aqui.
 export type { IconName };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
@@ -50,7 +50,7 @@ const STROKE: Partial<Record<IconName, React.ReactNode>> = {
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 
-  // --- Acoes do painel -----------------------------------------------------
+  // --- Ações do painel -----------------------------------------------------
   plus: <path d="M12 5v14M5 12h14" />,
   pencil: (
     <>
@@ -75,7 +75,7 @@ const STROKE: Partial<Record<IconName, React.ReactNode>> = {
   ),
   check: <path d="m5 13 4 4L19 7" />,
   // Seis pontos: tracos de comprimento zero, que o strokeLinecap="round" do
-  // componente arredonda. Sem o linecap redondo eles nao apareceriam.
+  // componente arredonda. Sem o linecap redondo eles não apareceriam.
   grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,

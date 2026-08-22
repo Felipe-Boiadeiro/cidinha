@@ -50,16 +50,16 @@ function revalidarVitrine(slug?: string) {
   revalidatePath("/admin/produtos");
 
   /*
-   * O PADRAO DA ROTA, nao so o caminho literal.
+   * O PADRAO DA ROTA, não so o caminho literal.
    *
-   * `revalidatePath("/produto/abc")` nao limpa a pagina de um produto gerado
+   * `revalidatePath("/produto/abc")` não limpa a página de um produto gerado
    * por `generateStaticParams`: ela continua servida do cache. Arquivar um
    * produto tirava ele da consulta e a loja seguia respondendo 200 com a
-   * pagina antiga — o produto sumia do catalogo e continuava acessivel por
+   * página antiga — o produto sumia do catalogo e continuava acessivel por
    * link direto, que e o pior dos dois mundos.
    *
    * A forma com `"page"` invalida TODAS as instancias da rota dinamica. E mais
-   * abrangente do que o necessario, e e o que de fato funciona.
+   * abrangente do que o necessário, e e o que de fato funciona.
    */
   revalidatePath("/produto/[slug]", "page");
   if (slug) revalidatePath(`/produto/${slug}`);
@@ -74,9 +74,9 @@ export async function salvarProduto(
   await exigirSessao();
 
   /*
-   * Os valores digitados voltam em TODA saida que nao seja sucesso.
+   * Os valores digitados voltam em TODA saída que não seja sucesso.
    *
-   * O React reseta os campos nao controlados apos a action; devolve-los faz
+   * O React reseta os campos não controlados após a action; devolve-los faz
    * deles o novo defaultValue, e o formulario reaparece preenchido. Sem isto,
    * um erro em um campo custava o cadastro inteiro.
    */

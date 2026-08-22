@@ -3,7 +3,7 @@ import type { ProductListItem } from "./types";
 /**
  * Catálogo de demonstração — 18 produtos cobrindo as 7 categorias e as 6
  * marcas, com variação de preço, disponibilidade, promoção e avaliação
- * suficiente para exercitar filtros, ordenação e paginação.
+ * suficiente para exercitar filtros, ordenação e páginação.
  *
  * Nomes, preços, avaliações e estoque são FICTÍCIOS. A fotografia é de banco
  * (Unsplash) e não retrata produtos reais dessas marcas — ver ASSETS.md e

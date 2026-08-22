@@ -12,7 +12,7 @@ import type { ProductStatus } from "@/modules/catalog/types";
 import { gerarSlug } from "@/modules/catalog/slug";
 
 /**
- * O formulario e o que a acao devolve tem a MESMA forma, de proposito: e o que
+ * O formulario e o que a ação devolve tem a MESMA forma, de propósito: e o que
  * permite reabrir a tela com o que foi digitado depois de uma recusa.
  */
 export type ValoresDoProduto = ValoresBrutosDoProduto;
@@ -44,10 +44,10 @@ export function ProdutoForm({
   const prefixo = useId();
 
   /*
-   * O QUE A TELA MOSTRA depois de uma recusa: o que foi digitado, nao o que
+   * O QUE A TELA MOSTRA depois de uma recusa: o que foi digitado, não o que
    * veio do banco.
    *
-   * O React 19 reseta os campos nao controlados apos a action. Trocar o
+   * O React 19 reseta os campos não controlados após a action. Trocar o
    * `defaultValue` pelos valores devolvidos faz o reset restaurar o que a
    * pessoa escreveu, em vez de apagar o cadastro inteiro por causa de um campo.
    */
@@ -55,18 +55,18 @@ export function ProdutoForm({
   const editando = Boolean(atuais.id);
 
   /*
-   * OS SELETORES SAO CONTROLADOS, os campos de texto nao. Nao e inconsistencia.
+   * OS SELETORES SÃO CONTROLADOS, os campos de texto não. Não e inconsistencia.
    *
-   * Apos a action, o React reseta o formulario. Para `<input>`, ele atualiza o
-   * atributo `value`, entao o reset restaura o valor devolvido pela acao e o
-   * texto sobrevive. Para `<select>`, nao ha atributo equivalente: o reset o
-   * devolve a primeira opcao — "Escolha…" — e o proximo envio chega ao servidor
+   * Após a action, o React reseta o formulario. Para `<input>`, ele atualiza o
+   * atributo `value`, então o reset restaura o valor devolvido pela ação e o
+   * texto sobrevive. Para `<select>`, não ha atributo equivalente: o reset o
+   * devolve a primeira opção — "Escolha…" — e o proximo envio chega ao servidor
    * SEM categoria e SEM marca, mesmo com a tela mostrando o contrario.
    *
    * Foi o que aconteceu de verdade: corrigir um campo e salvar de novo passou a
    * acusar "Escolha uma categoria" num formulario que a mostrava preenchida.
-   * Com estado proprio, o seletor guarda a escolha como o gerenciador de
-   * imagens ja guardava as fotos.
+   * Com estado próprio, o seletor guarda a escolha como o gerenciador de
+   * imagens já guardava as fotos.
    */
   const [categoriaId, setCategoriaId] = useState(atuais.categoriaId);
   const [marcaId, setMarcaId] = useState(atuais.marcaId);
@@ -329,12 +329,12 @@ function EnderecoDoProduto({
   erro?: string;
 }) {
   /*
-   * Aberto DERIVADO, nao sincronizado por efeito.
+   * Aberto DERIVADO, não sincronizado por efeito.
    *
-   * A versao com `useEffect(() => setAberto(true))` dispara um render em
-   * cascata a cada erro novo. Aqui o estado guarda so a intencao da pessoa —
-   * ela clicou para abrir — e o erro forca a abertura por conjuncao. Um campo
-   * recolhido com erro dentro seria um erro que ninguem consegue ver.
+   * A versão com `useEffect(() => setAberto(true))` dispara um render em
+   * cascata a cada erro novo. Aqui o estado guarda so a intenção da pessoa —
+   * ela clicou para abrir — e o erro forca a abertura por conjunção. Um campo
+   * recolhido com erro dentro seria um erro que ninguém consegue ver.
    */
   const [abertoPelaPessoa, setAberto] = useState(false);
   const aberto = abertoPelaPessoa || Boolean(erro);

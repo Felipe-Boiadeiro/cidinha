@@ -31,6 +31,22 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+
+  /*
+   * TEMPO MAIOR FORA DA CI, e o motivo não é lentidão do código.
+   *
+   * A suíte roda contra o DEV server, que compila cada rota na primeira vez
+   * que alguém a visita. Com dois projetos (desktop e mobile) e vários
+   * trabalhadores em paralelo, várias primeiras visitas caem juntas e a
+   * compilação estoura os 30s padrão — em máquina carregada, dezenas de casos
+   * falham de uma vez por um motivo que não tem nada a ver com o que eles
+   * testam. Aconteceu três vezes durante o desenvolvimento do painel, e cada
+   * vez custou uma investigação.
+   *
+   * Na CI o build é limpo e sequencial: lá o padrão continua valendo, e um
+   * teste que passa de 30s é sinal de verdade.
+   */
+  timeout: process.env.CI ? 30_000 : 90_000,
   reporter: process.env.CI ? "github" : [["list"]],
 
   use: {
@@ -79,7 +95,7 @@ export default defineConfig({
        * desenvolvimento faria os casos passarem ou falharem conforme o que
        * estivesse gravado naquela maquina naquele dia.
        *
-       * O fluxo de ESCRITA, que precisa de banco, tem verificacao propria:
+       * O fluxo de ESCRITA, que precisa de banco, tem verificação própria:
        * `npm run verificar:escrita`.
        */
       DATABASE_URL: "",

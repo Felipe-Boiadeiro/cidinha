@@ -38,10 +38,10 @@ export interface EntradaProduto {
    * ENTREGA - opcionais na entrada, obrigatorios no banco.
    *
    * O schema exige weightGrams e dimensionsCm porque a cotacao de frete
-   * (Melhor Envio, ADR-006) depende deles. O formulario simples nao os pede,
-   * entao o repositorio grava 0.
+   * (Melhor Envio, ADR-006) depende deles. O formulario simples não os pede,
+   * então o repositorio grava 0.
    *
-   * ZERO SIGNIFICA "NAO INFORMADO", nunca "pesa zero". Quando a Fase 3 ligar a
+   * ZERO SIGNIFICA "NÃO INFORMADO", nunca "pesa zero". Quando a Fase 3 ligar a
    * cotacao, ela precisa RECUSAR cotar um item com 0 e pedir a medida — cotar
    * com peso zero devolveria um frete barato e errado, e a loja pagaria a
    * diferenca sem perceber.
@@ -66,19 +66,19 @@ export interface ErroDeValidacao {
 /**
  * O que a Server Action devolve para a tela.
  *
- * Vive AQUI, e nao num arquivo "use server": tudo que um modulo "use server"
+ * Vive AQUI, e não num arquivo "use server": tudo que um modulo "use server"
  * exporta e tratado como endpoint, e um tipo compartilhado entre duas telas
- * nao tem por que virar isso. Aqui e so tipo, apagado na compilacao.
+ * não tem por que virar isso. Aqui e so tipo, apagado na compilacao.
  */
 export interface EstadoDoFormulario<V = unknown> {
   erros?: ErroDeValidacao[];
-  /** Mensagem geral, para falha que nao pertence a um campo. */
+  /** Mensagem geral, para falha que não pertence a um campo. */
   mensagem?: string;
   /**
    * O que foi digitado, devolvido para a tela.
    *
-   * O React 19 reseta os campos nao controlados depois que uma action roda.
-   * Sem devolver os valores, uma recusa de validacao apagaria o formulario
+   * O React 19 reseta os campos não controlados depois que uma action roda.
+   * Sem devolver os valores, uma recusa de validação apagaria o formulario
    * inteiro e a dona recomecaria o cadastro do zero.
    */
   valores?: V;

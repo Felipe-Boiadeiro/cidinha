@@ -100,10 +100,10 @@ async function main() {
         variantLabel: item.variantLabel,
         price: item.price,
         promotionalPrice: item.promotionalPrice ?? null,
-        // Ligada quando ha preco promocional. Sem esta linha o campo nasceria
+        // Ligada quando ha preço promocional. Sem esta linha o campo nasceria
         // false e as 6 promocoes do seed sumiriam da vitrine em silencio — o
-        // default do banco e false de proposito, para nao ligar promocao em
-        // produto ja existente ao aplicar a migration.
+        // default do banco e false de propósito, para não ligar promocao em
+        // produto já existente ao aplicar a migration.
         promotionalPriceActive: item.promotionalPrice !== undefined,
       },
       create: {
@@ -112,10 +112,10 @@ async function main() {
         variantLabel: item.variantLabel,
         price: item.price,
         promotionalPrice: item.promotionalPrice ?? null,
-        // Ligada quando ha preco promocional. Sem esta linha o campo nasceria
+        // Ligada quando ha preço promocional. Sem esta linha o campo nasceria
         // false e as 6 promocoes do seed sumiriam da vitrine em silencio — o
-        // default do banco e false de proposito, para nao ligar promocao em
-        // produto ja existente ao aplicar a migration.
+        // default do banco e false de propósito, para não ligar promocao em
+        // produto já existente ao aplicar a migration.
         promotionalPriceActive: item.promotionalPrice !== undefined,
         weightGrams: PESO_PADRAO_G,
         dimensionsCm: DIMENSOES_PADRAO,

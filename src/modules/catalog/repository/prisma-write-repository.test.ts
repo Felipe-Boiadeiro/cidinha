@@ -4,11 +4,11 @@ import { criarPrismaWriteRepository } from "./prisma-write-repository";
 import { criarPrismaRepository } from "./prisma-repository";
 
 /**
- * A implementacao de escrita submetida a suite de contrato.
+ * A implementação de escrita submetida a suite de contrato.
  *
  * PULADO sem DATABASE_URL, mesmo criterio de `prisma-repository.test.ts`: quem
- * clona o repositorio nao deve precisar subir Postgres para ver a suite verde.
- * Em troca, quem MEXER na escrita tem de rodar com banco — caso pulado nao e
+ * clona o repositorio não deve precisar subir Postgres para ver a suite verde.
+ * Em troca, quem MEXER na escrita tem de rodar com banco — caso pulado não e
  * prova de nada.
  *
  * Para rodar:

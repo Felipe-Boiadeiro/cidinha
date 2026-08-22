@@ -46,13 +46,13 @@ export function verificarContratoDeEscrita(
 
     afterAll(async () => {
       /*
-       * A limpeza usa `obterProdutoParaEdicao`, NAO a leitura da vitrine.
+       * A limpeza usa `obterProdutoParaEdicao`, NÃO a leitura da vitrine.
        *
        * A vitrine so enxerga `active`: os produtos que estes casos criam como
        * rascunho ou arquivam no meio ficariam para tras, e a proxima execucao
-       * falharia por colisao de slug — um defeito inventado pela limpeza.
+       * falharia por colisão de slug — um defeito inventado pela limpeza.
        *
-       * Continua usando o proprio contrato de proposito: se `excluirProduto`
+       * Continua usando o próprio contrato de propósito: se `excluirProduto`
        * quebrar, a suite deixa lixo e a proxima execucao acusa, em vez de uma
        * limpeza por fora esconder o defeito.
        */
@@ -191,7 +191,7 @@ export function verificarContratoDeEscrita(
 
     it("devolve o produto pronto para o formulario, com os ids", async () => {
       // O formulario precisa de categoriaId e marcaId para marcar o seletor
-      // certo. A vitrine so entrega os slugs, que nao servem para isso.
+      // certo. A vitrine so entrega os slugs, que não servem para isso.
       const e = entrada({ preco: 120, precoPromocional: 90, promocaoAtiva: true });
       const slug = await escrita.criarProduto(e);
       criados.push(slug);
@@ -208,7 +208,7 @@ export function verificarContratoDeEscrita(
 
     it("entrega o preco promocional guardado mesmo com a promocao desligada", async () => {
       // A vitrine esconde esse valor; o formulario TEM de mostra-lo, senao
-      // religar a promocao obrigaria a redigitar o numero — que e exatamente o
+      // religar a promocao obrigaria a redigitar o número — que e exatamente o
       // que o campo promotionalPriceActive existe para evitar.
       const e = entrada({ preco: 120, precoPromocional: 90, promocaoAtiva: false });
       const slug = await escrita.criarProduto(e);

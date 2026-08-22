@@ -84,10 +84,10 @@ function temEstoque(
 }
 
 /**
- * O preco promocional so chega a vitrine quando a promocao esta LIGADA.
+ * O preço promocional so chega a vitrine quando a promocao esta LIGADA.
  *
  * O valor continua gravado com a promocao desligada — e o que permite a dona
- * desligar a campanha sem perder o numero e religar depois sem redigitar. Ler
+ * desligar a campanha sem perder o número e religar depois sem redigitar. Ler
  * o campo sem conferir o booleano faria o desconto voltar sozinho.
  */
 function promocionalVisivel(v: {
