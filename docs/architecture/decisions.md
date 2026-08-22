@@ -288,8 +288,12 @@ loja de porte pequeno/médio.
 
 ### Contexto
 
-O checkout precisa processar pagamentos no mercado brasileiro, incluindo
-métodos populares localmente (Pix, boleto, cartão parcelado).
+O checkout precisa processar pagamentos no mercado brasileiro, com os métodos
+que a cliente espera: **Pix, boleto e cartão à vista**.
+
+A dona confirmou em 2026-08-20 que **a loja não parcela**. O contexto original
+deste ADR dizia "cartão parcelado" e foi corrigido — a promessa de "6x sem
+juros" que estava na Home foi removida do site.
 
 ### Opções consideradas
 
@@ -297,27 +301,59 @@ métodos populares localmente (Pix, boleto, cartão parcelado).
 | Dimensão | Avaliação |
 |---|---|
 | Suporte a Pix/boleto | Nativo |
-| Parcelamento em cartão | Nativo, com simulação de juros/sem juros |
+| Taxas (agosto/2026) | Pix 0,99% · boleto ≈ R$ 3,49 · cartão 3,03%–4,98% conforme prazo |
 | Adoção no Brasil | Muito alta — reconhecido pelo consumidor final |
 | Documentação/SDK para Node.js | Madura |
 
 **B. Stripe**
 | Dimensão | Avaliação |
 |---|---|
-| Suporte a Pix/boleto | Limitado/indireto no Brasil |
-| Parcelamento em cartão nacional | Suporte inferior ao de players locais |
+| Suporte a Pix | **Só por convite**, e exige 60 dias de processamento prévio |
 | Adoção no Brasil | Menor reconhecimento pelo consumidor final de e-commerce popular |
+| Experiência de integração | A melhor do mercado |
 
-Contras diretos: a proposta de valor da Home já anuncia parcelamento "em até
-6x sem juros" — um requisito de negócio já assumido nos materiais — e Pix é
-hoje o método de pagamento mais usado no varejo online brasileiro; Stripe é
-mais fraco nesses dois pontos específicos no mercado nacional.
+Contras diretos: **não dá para começar com ele.** O Pix depende de convite e
+de histórico de processamento que uma loja nova não tem — ou seja, o método
+mais usado no varejo online brasileiro estaria indisponível no lançamento.
+Eliminado nesta fase apesar da qualidade da documentação.
 
-**C. Gateway próprio direto com adquirentes (ex.: Cielo, Rede)**
+**C. PagSeguro / PagBank**
+| Dimensão | Avaliação |
+|---|---|
+| Pix | **Grátis** para recebimento |
+| Adoção no Brasil | Alta |
+| Ecossistema de desenvolvedor | Menor que o do Mercado Pago |
+
+O Pix gratuito é o diferencial mais forte da lista e pesa em catálogo de
+ticket baixo. Fica como segunda opção real.
+
+**D. Pagar.me (Stone)**
+
+Taxa de cartão negociável por volume (~3,19% de partida) e split nativo. O
+split é irrelevante aqui — não há vendedores terceiros. A marca não aparece
+para quem compra, então não ajuda na confiança do primeiro checkout. Vira
+candidata forte **se o volume crescer** a ponto de a taxa de cartão pesar.
+
+**E. Plataformas de checkout completo (CartPanda, Appmax, Yampi)**
+
+Contras diretos: **resolvem um problema que este projeto já não tem.**
+Substituem catálogo e checkout inteiros, para quem monta página de venda do
+zero mirando tráfego pago (dropshipping, infoproduto). A loja já existe com
+catálogo, carrinho e identidade próprios. Além disso cobram o cartão mais
+caro do levantamento — CartPanda entre 4,99% e 5,99% conforme prazo.
+
+**F. Gateway próprio direto com adquirentes (ex.: Cielo, Rede)**
 
 Contras diretos: exige certificação PCI mais complexa e integração
 individual por adquirente — complexidade desproporcional ao porte do
 projeto.
+
+**G. Tornar-se instituição de pagamento**
+
+Descartado. Exige autorização prévia do Banco Central, **capital mínimo de
+R$ 15 milhões** para prestador de tecnologia no sistema de pagamentos,
+certificação PCI DSS independente e plano de negócios com três anos de
+projeção. Não é opção nem de médio prazo para o porte da loja.
 
 ### Decisão
 
@@ -325,14 +361,29 @@ projeto.
 
 ### Justificativa
 
-Melhor cobertura de Pix, boleto e parcelamento nativo no Brasil, forte
-reconhecimento pelo consumidor, e SDK maduro para integração server-side sem
-expor dados de cartão à aplicação (reduz escopo de compliance PCI).
+> **Revisada em 2026-08-21.** A justificativa original apoiava-se em
+> "parcelamento nativo", citando a promessa de "6x sem juros" que estava na
+> Home. Essa promessa foi **removida do site** a pedido da dona, que
+> confirmou que a loja não parcela. O argumento caiu, mas a decisão se
+> sustenta por outros dois motivos — mais fortes para uma loja que está
+> abrindo.
+
+1. **Reconhecimento pelo consumidor.** É a marca que a cliente brasileira já
+   reconhece na hora de pagar. Numa loja nova, sem histórico e sem avaliações,
+   isso reduz abandono de carrinho — que é o maior risco do primeiro checkout.
+2. **Pix a 0,99%**, a menor taxa do levantamento, para o método hoje dominante
+   no varejo online brasileiro.
+3. SDK maduro para integração server-side sem expor dados de cartão à
+   aplicação, o que reduz o escopo de compliance PCI.
+
+Sem parcelamento, a taxa de cartão do Mercado Pago (mais alta que a da
+Pagar.me) pesa menos na conta.
 
 ### Trade-offs
 
-- Ganha: cobertura completa dos métodos de pagamento esperados pelo público
-  brasileiro de beleza/varejo, menor esforço de compliance.
+- Ganha: confiança no checkout, Pix mais barato, menor esforço de compliance.
+- Perde: taxa de cartão à vista maior que a da Pagar.me — aceitável enquanto o
+  volume for baixo e não houver parcelamento.
 - Perde: dependência de um único gateway (mitigado ao isolar a integração
   atrás de uma camada de serviço de pagamento — ver ADR-002).
 

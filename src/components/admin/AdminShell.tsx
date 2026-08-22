@@ -22,6 +22,7 @@ const NAV = [
   { label: "Estoque", href: "/admin/estoque", icon: "package" as IconName },
   { label: "Categorias", href: "/admin/categorias", icon: "kit" as IconName },
   { label: "Marcas", href: "/admin/marcas", icon: "sparkle" as IconName },
+  { label: "Avaliações", href: "/admin/avaliacoes", icon: "star" as IconName },
 ];
 
 export function AdminShell({

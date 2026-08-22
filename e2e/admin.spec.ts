@@ -74,3 +74,30 @@ test("navegar do painel para a loja funciona", async ({ page }) => {
   await page.getByRole("link", { name: /voltar para a loja/i }).first().click();
   await expect(page).toHaveURL(/localhost:3000\/$/);
 });
+
+test.describe("moderação de avaliações", () => {
+  test("a tela explica por que está vazia, em vez de só mostrar nada", async ({
+    page,
+  }) => {
+    await page.goto("/admin/avaliacoes");
+    await expect(page.getByText(/nenhuma avaliação ainda/i)).toBeVisible();
+    // Estado vazio precisa dizer o que muda a situação, não só constatar.
+    await expect(page.getByText(/assim que a primeira chegar/i)).toBeVisible();
+  });
+
+  test("a tela diz por que aprovar e rejeitar não funcionam ainda", async ({
+    page,
+  }) => {
+    // Mesmo tratamento do formulário de produto: sem banco não existe
+    // gravar, e a tela precisa dizer isso em vez de fingir que salva.
+    await page.goto("/admin/avaliacoes");
+    await expect(page.getByText(/depende do banco de dados/i)).toBeVisible();
+  });
+
+  test("a moderação está na navegação do painel", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(
+      page.getByRole("link", { name: "Avaliações" }).first(),
+    ).toBeVisible();
+  });
+});

@@ -74,7 +74,16 @@ export function ProductCard({
           flex quando os cards têm alturas de conteúdo diferentes, e as
           imagens deixam de alinhar entre si na grade. */}
       <div className="relative aspect-square shrink-0 overflow-hidden bg-surface-sunken">
-        <Link href={`/produto/${product.slug}`} tabIndex={-1} aria-hidden="true">
+        {/* `absolute inset-0`: o link precisa ser o contêiner posicionado da
+            imagem `fill`. Sem isso ela se ancorava no div de fora — funcionava
+            por acaso, e o Next avisava a cada render. Tirar o `relative` do
+            div faria a imagem escapar para a página inteira. */}
+        <Link
+          href={`/produto/${product.slug}`}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-0"
+        >
           <Image
             src={product.image.url}
             alt={product.image.altText}

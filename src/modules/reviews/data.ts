@@ -1,5 +1,6 @@
 import type { AvaliacaoResumo, Review } from "./types";
 import { resumirAvaliacoes } from "./summary";
+import { filaDeModeracao, type FilaDeModeracao } from "./moderation";
 import { reviews } from "./reviews-seed";
 
 /**
@@ -22,4 +23,16 @@ export async function getReviewSummary(
   slug: string,
 ): Promise<AvaliacaoResumo | null> {
   return resumirAvaliacoes(reviews.filter((r) => r.productSlug === slug));
+}
+
+/**
+ * TODAS as avaliações, organizadas para a tela de moderação do painel.
+ *
+ * Diferente de `getReviewsByProduct`, que só devolve as aprovadas: aqui o
+ * pendente e o rejeitado são justamente o que interessa. É a única consulta
+ * do projeto que enxerga avaliação não publicada, e por isso vive só no
+ * caminho do painel.
+ */
+export async function getFilaDeModeracao(): Promise<FilaDeModeracao> {
+  return filaDeModeracao(reviews);
 }
