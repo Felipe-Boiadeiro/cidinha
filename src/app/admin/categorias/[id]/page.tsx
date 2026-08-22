@@ -30,7 +30,7 @@ export default async function AdminCategoriaDetalhe({
   return (
     <AdminShell
       title={categoria.name}
-      description={`Endereco na loja: /categoria/${categoria.slug}`}
+      description={`Endereço na loja: /categoria/${categoria.slug}`}
     >
       <Link
         href="/admin/categorias"
@@ -89,15 +89,15 @@ export default async function AdminCategoriaDetalhe({
           ) : (
             <>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Nenhum produto usa esta categoria, entao ela pode sair sem
-                deixar nada para tras.
+                Nenhum produto usa esta categoria, então ela pode sair sem
+                deixar nada para trás.
               </p>
 
               <div className="mt-4">
                 <ConfirmarExclusao
                   rotuloDoBotao="Excluir categoria"
                   titulo="Excluir esta categoria?"
-                  consequencia={`"${categoria.name}" sai do banco de dados. Como nenhum produto a usa, nada mais e afetado. Isto nao tem volta.`}
+                  consequencia={`"${categoria.name}" sai do banco de dados. Como nenhum produto a usa, nada mais é afetado. Isto não tem volta.`}
                   rotuloDeConfirmacao="Excluir"
                   acao={excluirCategoria}
                   camposOcultos={{ id: categoria.id }}

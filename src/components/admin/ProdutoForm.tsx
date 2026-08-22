@@ -9,6 +9,7 @@ import { salvarProduto } from "@/app/admin/produtos/actions";
 import type { EstadoDoFormulario } from "@/modules/catalog/validacao";
 import type { ValoresBrutosDoProduto } from "@/modules/catalog/formulario";
 import type { ProductStatus } from "@/modules/catalog/types";
+import { gerarSlug } from "@/modules/catalog/slug";
 
 /**
  * O formulario e o que a acao devolve tem a MESMA forma, de proposito: e o que
@@ -71,6 +72,11 @@ export function ProdutoForm({
   const [marcaId, setMarcaId] = useState(atuais.marcaId);
   const [status, setStatus] = useState<ProductStatus>(atuais.status);
 
+  // O nome vira estado só para a prévia do endereço acompanhar a digitação.
+  // O campo continua não controlado — quem o preenche é o defaultValue, e o
+  // que chega ao servidor é o valor do DOM.
+  const [nomeDigitado, setNomeDigitado] = useState(atuais.nome);
+
   // useMemo porque `erros` entra nas dependencias do efeito de foco: um array
   // novo a cada render faria o efeito rodar sempre, roubando o foco de quem
   // estivesse digitando.
@@ -130,7 +136,15 @@ export function ProdutoForm({
               obrigatorio
               erro={erroDe("nome")}
             >
-              {(p) => <input {...p} name="nome" type="text" defaultValue={atuais.nome} />}
+              {(p) => (
+                <input
+                  {...p}
+                  name="nome"
+                  type="text"
+                  defaultValue={atuais.nome}
+                  onChange={(e) => setNomeDigitado(e.target.value)}
+                />
+              )}
             </CampoDeFormulario>
 
             <CampoDeFormulario
@@ -159,6 +173,7 @@ export function ProdutoForm({
             <EnderecoDoProduto
               id={`${prefixo}-slug`}
               valor={atuais.slug}
+              previsto={gerarSlug(nomeDigitado)}
               editando={editando}
               erro={erroDe("slug")}
             />
@@ -302,11 +317,14 @@ export function ProdutoForm({
 function EnderecoDoProduto({
   id,
   valor,
+  previsto,
   editando,
   erro,
 }: {
   id: string;
   valor: string;
+  /** O endereço que o nome digitado geraria, enquanto nada foi salvo ainda. */
+  previsto: string;
   editando: boolean;
   erro?: string;
 }) {
@@ -324,9 +342,12 @@ function EnderecoDoProduto({
   if (!aberto) {
     return (
       <div className="rounded-sm border border-dashed border-border px-4 py-3">
+        {/* Mostra o endereço ANTES de salvar. Sem isto a dona só descobria o
+            endereço depois de criar o produto — e o campo de alterar existe
+            justamente para ela decidir antes. */}
         <p className="text-xs text-ink-muted">
           Endereço na loja:{" "}
-          <code className="text-ink">/produto/{valor || "…"}</code>
+          <code className="text-ink">/produto/{valor || previsto || "…"}</code>
         </p>
         <button
           type="button"

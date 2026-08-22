@@ -12,7 +12,7 @@ export default async function AdminProdutoNovo() {
   return (
     <AdminShell
       title="Novo produto"
-      description="O produto nasce como rascunho: so aparece na loja quando voce mudar a situacao para publicado."
+      description="O produto nasce como rascunho: só aparece na loja quando você mudar a situação para publicado."
     >
       <Link
         href="/admin/produtos"
