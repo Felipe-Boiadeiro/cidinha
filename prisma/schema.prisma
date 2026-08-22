@@ -226,6 +226,16 @@ model ProductVariant {
   variantLabel     String
   price            Decimal  @db.Decimal(10, 2)
   promotionalPrice Decimal? @db.Decimal(10, 2)
+  /// A promoção está LIGADA?
+  ///
+  /// Separado de `promotionalPrice` de propósito. Desligar a promoção apagando
+  /// o preço faria a dona perder o valor que digitou — e redigitá-lo na próxima
+  /// campanha. Com o booleano, o número fica guardado e o desconto some da
+  /// vitrine na hora.
+  ///
+  /// A regra de exibição é a conjunção: há desconto quando este campo é
+  /// verdadeiro E `promotionalPrice` está preenchido. Um sem o outro não vale.
+  promotionalPriceActive Boolean @default(false)
   /// Peso e dimensões existem para a cotação de frete (Melhor Envio, ADR-006).
   weightGrams      Int
   dimensionsCm     Json

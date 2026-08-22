@@ -8,6 +8,7 @@ import type {
 import { obterDb } from "@/lib/db";
 import { getReviewSummary } from "@/modules/reviews/data";
 import type { CatalogRepository } from "./contract";
+import { comDesconto } from "../format";
 
 /**
  * Implementação sobre Postgres (Fase 2).
@@ -38,17 +39,6 @@ const INCLUDE_LISTA = {
  */
 function paraNumero(valor: unknown): number {
   return typeof valor === "number" ? valor : Number(valor);
-}
-
-/** Percentual inteiro de desconto — derivado, nunca persistido. */
-function comDesconto(item: ProductListItem): ProductListItem {
-  if (!item.promotionalPrice) return item;
-  return {
-    ...item,
-    discountPercentage: Math.round(
-      ((item.price - item.promotionalPrice) / item.price) * 100,
-    ),
-  };
 }
 
 /**

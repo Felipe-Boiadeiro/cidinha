@@ -7,6 +7,7 @@ import type {
 import { catalog, productDetails, defaultDetail } from "../catalog-seed";
 import { getReviewSummary } from "@/modules/reviews/data";
 import type { CatalogRepository } from "./contract";
+import { comDesconto } from "../format";
 
 /**
  * Implementação sobre o catálogo em memória (`catalog-seed.ts`).
@@ -38,17 +39,6 @@ export const brands: Brand[] = [
   { id: "brd-6", name: "Vult", slug: "vult", description: "Maquiagem prática que acompanha a sua rotina." },
 ];
 
-/** Calcula o percentual de desconto a partir dos preços — nunca persistido. */
-export function withDiscount(item: ProductListItem): ProductListItem {
-  if (!item.promotionalPrice) return item;
-  return {
-    ...item,
-    discountPercentage: Math.round(
-      ((item.price - item.promotionalPrice) / item.price) * 100,
-    ),
-  };
-}
-
 /**
  * Preenche a nota do produto a partir das avaliações.
  *
@@ -68,14 +58,14 @@ export async function withRating(
 export function criarSeedRepository(): CatalogRepository {
   return {
     async getAllProducts() {
-      return Promise.all(catalog.map(withDiscount).map(withRating));
+      return Promise.all(catalog.map(comDesconto).map(withRating));
     },
 
     async getProductsByCategory(slug) {
       return Promise.all(
         catalog
           .filter((p) => p.categorySlug === slug)
-          .map(withDiscount)
+          .map(comDesconto)
           .map(withRating),
       );
     },
@@ -84,7 +74,7 @@ export function criarSeedRepository(): CatalogRepository {
       return Promise.all(
         catalog
           .filter((p) => p.brandSlug === slug)
-          .map(withDiscount)
+          .map(comDesconto)
           .map(withRating),
       );
     },
@@ -118,7 +108,7 @@ export function criarSeedRepository(): CatalogRepository {
             ];
 
       return {
-        ...(await withRating(withDiscount(base))),
+        ...(await withRating(comDesconto(base))),
         description: detail.description,
         images: [base.image, ...extraImages],
         variants,

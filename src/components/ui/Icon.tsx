@@ -13,36 +13,10 @@ import type { SVGProps } from "react";
  * `role="img"` com nome acessível.
  */
 
-export type IconName =
-  | "search"
-  | "user"
-  | "heart"
-  | "heart-filled"
-  | "bag"
-  | "menu"
-  | "close"
-  | "chevron-down"
-  | "chevron-right"
-  | "arrow-right"
-  | "truck"
-  | "package"
-  | "seal"
-  | "shield"
-  | "whatsapp"
-  | "instagram"
-  | "facebook"
-  | "star"
-  | "sparkle"
-  | "leaf"
-  | "perfume"
-  | "lipstick"
-  | "hair"
-  | "dropper"
-  | "body"
-  | "gift"
-  | "kit"
-  | "mail"
-  | "phone";
+import type { IconName } from "./icon-names";
+
+// Reexportado para nao quebrar os 20+ imports que ja apontam para aqui.
+export type { IconName };
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
   name: IconName;
