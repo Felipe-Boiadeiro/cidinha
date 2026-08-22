@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 /**
  * PROVA DO CAMINHO COMPLETO: formulário → Server Action → Postgres → vitrine.
@@ -20,7 +21,43 @@ import { chromium } from "@playwright/test";
  * A senha precisa bater com a do .env.local desta máquina.
  */
 const SAIDA = process.argv[2];
-const SENHA = "cidinha-local-2026";
+/**
+ * A senha vem do `.env.local`, NUNCA escrita aqui.
+ *
+ * Ela estava no código, e este arquivo vai para o repositório — a senha do
+ * painel de desenvolvimento acabaria publicada no GitHub. Baixo risco por si
+ * só, mas quem reaproveitasse a mesma senha em produção a estaria entregando.
+ *
+ * O Node não carrega `.env.local` sozinho, e trazer uma biblioteca só para
+ * isso contraria a regra 2 da Constitution. Trinta linhas de leitura resolvem.
+ */
+function senhaDoAmbiente() {
+  if (process.env.ADMIN_PASSWORD) return process.env.ADMIN_PASSWORD;
+
+  let arquivo;
+  try {
+    arquivo = readFileSync(".env.local", "utf8");
+  } catch {
+    throw new Error(
+      "Não encontrei .env.local. Este verificador precisa de ADMIN_PASSWORD e " +
+        "DATABASE_URL configuradas — veja o cabeçalho deste arquivo.",
+    );
+  }
+
+  // `trim()` já descarta o retorno de carro do Windows, então dividir por
+  // quebra de linha simples basta — sem expressão regular.
+  const linha = arquivo
+    .split("\n")
+    .find((l) => l.trim().startsWith("ADMIN_PASSWORD="));
+
+  if (!linha) {
+    throw new Error("ADMIN_PASSWORD não está definida no .env.local.");
+  }
+
+  return linha.slice(linha.indexOf("=") + 1).trim();
+}
+
+const SENHA = senhaDoAmbiente();
 const BASE = "http://localhost:3000";
 
 const sufixo = Date.now().toString().slice(-5);
