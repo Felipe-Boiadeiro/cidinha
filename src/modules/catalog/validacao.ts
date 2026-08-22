@@ -33,6 +33,21 @@ export interface EntradaProduto {
   promocaoAtiva: boolean;
   status: ProductStatus;
   imagens: EntradaImagem[];
+
+  /*
+   * ENTREGA - opcionais na entrada, obrigatorios no banco.
+   *
+   * O schema exige weightGrams e dimensionsCm porque a cotacao de frete
+   * (Melhor Envio, ADR-006) depende deles. O formulario simples nao os pede,
+   * entao o repositorio grava 0.
+   *
+   * ZERO SIGNIFICA "NAO INFORMADO", nunca "pesa zero". Quando a Fase 3 ligar a
+   * cotacao, ela precisa RECUSAR cotar um item com 0 e pedir a medida — cotar
+   * com peso zero devolveria um frete barato e errado, e a loja pagaria a
+   * diferenca sem perceber.
+   */
+  pesoGramas?: number;
+  dimensoesCm?: { altura: number; largura: number; profundidade: number };
 }
 
 export interface EntradaCategoria {

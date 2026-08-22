@@ -67,6 +67,7 @@ type LinhaProduto = {
     variantLabel: string;
     price: unknown;
     promotionalPrice: unknown;
+    promotionalPriceActive: boolean;
     inventory: { quantityAvailable: number; quantityReserved: number } | null;
   }[];
 };
@@ -80,6 +81,22 @@ function temEstoque(
 ): boolean {
   if (!inventory) return false;
   return inventory.quantityAvailable - inventory.quantityReserved > 0;
+}
+
+/**
+ * O preco promocional so chega a vitrine quando a promocao esta LIGADA.
+ *
+ * O valor continua gravado com a promocao desligada — e o que permite a dona
+ * desligar a campanha sem perder o numero e religar depois sem redigitar. Ler
+ * o campo sem conferir o booleano faria o desconto voltar sozinho.
+ */
+function promocionalVisivel(v: {
+  promotionalPrice: unknown;
+  promotionalPriceActive: boolean;
+}): number | undefined {
+  if (!v.promotionalPriceActive) return undefined;
+  if (v.promotionalPrice === null || v.promotionalPrice === undefined) return undefined;
+  return paraNumero(v.promotionalPrice);
 }
 
 function paraListItem(linha: LinhaProduto): ProductListItem {
@@ -98,10 +115,7 @@ function paraListItem(linha: LinhaProduto): ProductListItem {
     throw new Error(`Produto "${linha.slug}" está sem imagem.`);
   }
 
-  const promocional =
-    principal.promotionalPrice === null || principal.promotionalPrice === undefined
-      ? undefined
-      : paraNumero(principal.promotionalPrice);
+  const promocional = promocionalVisivel(principal);
 
   return comDesconto({
     id: linha.id,
@@ -169,10 +183,7 @@ export function criarPrismaRepository(): CatalogRepository {
           id: v.id,
           label: v.variantLabel,
           price: paraNumero(v.price),
-          promotionalPrice:
-            v.promotionalPrice === null || v.promotionalPrice === undefined
-              ? undefined
-              : paraNumero(v.promotionalPrice),
+          promotionalPrice: promocionalVisivel(v),
           inStock: temEstoque(v.inventory),
         })),
         attributes: (typed.attributes ?? {}) as Record<string, string>,
