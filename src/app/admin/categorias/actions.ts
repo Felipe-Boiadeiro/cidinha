@@ -6,6 +6,7 @@ import { exigirSessao } from "@/lib/admin-guard";
 import { obterRepositorioDeEscrita } from "@/modules/catalog/repository";
 import { getCategories } from "@/modules/catalog/data";
 import { lerEntradaCategoria } from "@/modules/catalog/formulario";
+import type { EntradaCategoria } from "@/modules/catalog/validacao";
 import {
   validarCategoria,
   type EstadoDoFormulario,
@@ -31,15 +32,18 @@ function revalidarCategorias() {
   revalidatePath("/admin/categorias");
 }
 
+type Estado = EstadoDoFormulario<EntradaCategoria>;
+
 export async function salvarCategoria(
-  _anterior: EstadoDoFormulario,
+  _anterior: Estado,
   formData: FormData,
-): Promise<EstadoDoFormulario> {
+): Promise<Estado> {
   await exigirSessao();
 
   const escrita = obterRepositorioDeEscrita();
   if (!escrita) {
     return {
+      valores: lerEntradaCategoria(formData),
       mensagem:
         "Não há banco de dados configurado, então não existe onde gravar. " +
         "Defina DATABASE_URL para habilitar a edição.",
@@ -53,7 +57,7 @@ export async function salvarCategoria(
     entrada,
     existentes.map((c) => ({ id: c.id, slug: c.slug })),
   );
-  if (erros.length > 0) return { erros };
+  if (erros.length > 0) return { erros, valores: entrada };
 
   if (entrada.id) {
     await escrita.atualizarCategoria(entrada.id, entrada);

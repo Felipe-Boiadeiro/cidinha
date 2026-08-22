@@ -50,16 +50,44 @@ export function lerPreco(valor: string | null): number | undefined {
 /** Caixa de seleção desmarcada NÃO é enviada pelo navegador — ausência é `false`. */
 const lerCaixa = (fd: FormData, campo: string): boolean => fd.get(campo) !== null;
 
-export function lerEntradaProduto(formData: FormData): EntradaProduto {
+/**
+ * O formulário exatamente como foi preenchido, ainda em texto.
+ *
+ * EXISTE POR CAUSA DE UM BUG REAL: o React 19 reseta os campos não controlados
+ * depois que uma action roda. Numa recusa de validação o formulário voltava
+ * aos valores iniciais e a dona perdia tudo que tinha digitado — menos as
+ * imagens, que são controladas por estado e por isso sobreviviam. Preencher um
+ * cadastro longo, errar um campo e recomeçar do zero.
+ *
+ * A ação devolve isto junto com os erros, e a tela usa como novo `defaultValue`.
+ * O preço volta COM a vírgula, do jeito que foi escrito: devolvê-lo como
+ * "89.9" faria o campo trocar a pontuação sozinho na frente de quem está
+ * corrigindo outro campo.
+ */
+export interface ValoresBrutosDoProduto {
+  id?: string;
+  nome: string;
+  slug: string;
+  descricao: string;
+  descricaoCurta: string;
+  categoriaId: string;
+  marcaId: string;
+  preco: string;
+  precoPromocional: string;
+  promocaoAtiva: boolean;
+  status: ProductStatus;
+  imagens: { url: string; altText: string }[];
+}
+
+export function lerValoresBrutos(formData: FormData): ValoresBrutosDoProduto {
   const nome = texto(formData, "nome");
 
   /*
    * O slug informado é NORMALIZADO, não aceito como veio.
    *
-   * Quem edita o endereço de propósito ainda pode digitar "Meu Produto" ali,
-   * e isso viraria uma URL com espaço e maiúscula. Passar pelo mesmo gerador
-   * garante que todo slug do banco tenha a mesma forma, venha ele do nome ou
-   * da mão.
+   * Quem edita o endereço de propósito ainda pode digitar "Meu Produto" ali, e
+   * isso viraria uma URL com espaço e maiúscula. Passar pelo mesmo gerador
+   * garante que todo slug tenha a mesma forma, venha ele do nome ou da mão.
    */
   const slugInformado = texto(formData, "slug");
   const slug = slugInformado ? gerarSlug(slugInformado) : gerarSlug(nome);
@@ -76,17 +104,45 @@ export function lerEntradaProduto(formData: FormData): EntradaProduto {
     .filter((img) => img.url !== "" || img.altText !== "");
 
   return {
+    // Sem o id, uma recusa de validação transformaria a edição em criação, e
+    // salvar depois criaria um produto duplicado em vez de corrigir o atual.
+    id: texto(formData, "id") || undefined,
     nome,
     slug,
     descricao: texto(formData, "descricao"),
-    descricaoCurta: texto(formData, "descricaoCurta") || undefined,
+    descricaoCurta: texto(formData, "descricaoCurta"),
     categoriaId: texto(formData, "categoriaId"),
     marcaId: texto(formData, "marcaId"),
-    preco: lerPreco(formData.get("preco") as string | null) ?? Number.NaN,
-    precoPromocional: lerPreco(formData.get("precoPromocional") as string | null),
+    preco: texto(formData, "preco"),
+    precoPromocional: texto(formData, "precoPromocional"),
     promocaoAtiva: lerCaixa(formData, "promocaoAtiva"),
     status: (texto(formData, "status") || "draft") as ProductStatus,
     imagens,
+  };
+}
+
+/**
+ * O formulário na forma que a validação e o banco entendem.
+ *
+ * Deriva de `lerValoresBrutos` em vez de reler o `FormData`: duas leituras do
+ * mesmo formulário divergiriam, e o resultado seria a tela mostrar um valor e
+ * o banco receber outro.
+ */
+export function lerEntradaProduto(formData: FormData): EntradaProduto {
+  const brutos = lerValoresBrutos(formData);
+
+  return {
+    nome: brutos.nome,
+    slug: brutos.slug,
+    descricao: brutos.descricao,
+    descricaoCurta: brutos.descricaoCurta || undefined,
+    categoriaId: brutos.categoriaId,
+    marcaId: brutos.marcaId,
+    preco: lerPreco(brutos.preco) ?? Number.NaN,
+    precoPromocional: lerPreco(brutos.precoPromocional),
+    promocaoAtiva: brutos.promocaoAtiva,
+    status: brutos.status,
+    imagens: brutos.imagens,
   };
 }
 

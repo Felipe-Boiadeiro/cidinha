@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { lerPreco, lerEntradaProduto, lerEntradaCategoria } from "./formulario";
+import {
+  lerPreco,
+  lerEntradaProduto,
+  lerEntradaCategoria,
+  lerValoresBrutos,
+} from "./formulario";
 
 /**
  * Tradução do formulário para as formas que a validação entende.
@@ -149,6 +154,87 @@ describe("lerEntradaProduto", () => {
   it("descarta espaço em volta dos textos", () => {
     const entrada = lerEntradaProduto(formulario({ ...base, nome: "  Base Líquida  " }));
     expect(entrada.nome).toBe("Base Líquida");
+  });
+});
+
+describe("lerValoresBrutos", () => {
+  /*
+   * O QUE ESTES CASOS PROTEGEM — e o bug que os motivou:
+   *
+   * O React 19 RESETA os campos nao controlados depois que uma action roda.
+   * Numa recusa de validacao, o formulario voltava aos valores padrao e a dona
+   * perdia tudo que tinha digitado, menos as imagens (que sao controladas por
+   * estado). Preencher um cadastro longo, errar um campo e recomecar do zero.
+   *
+   * A correcao e a action devolver o que foi digitado, para virar o novo
+   * defaultValue. Estes casos garantem que o que volta e exatamente o que
+   * entrou — inclusive o preco COMO FOI ESCRITO, com virgula.
+   */
+  const base = {
+    nome: "Base Líquida",
+    descricao: "Cobertura média.",
+    categoriaId: "cat-2",
+    marcaId: "brd-6",
+    preco: "89,90",
+    status: "active",
+  };
+
+  it("devolve os textos exatamente como foram digitados", () => {
+    const v = lerValoresBrutos(formulario(base));
+    expect(v.nome).toBe("Base Líquida");
+    expect(v.descricao).toBe("Cobertura média.");
+    expect(v.categoriaId).toBe("cat-2");
+    expect(v.marcaId).toBe("brd-6");
+    expect(v.status).toBe("active");
+  });
+
+  it("devolve o preço COM vírgula, do jeito que foi escrito", () => {
+    // Devolver "89.9" faria o campo trocar a pontuação sozinho na frente da
+    // dona, no meio da correção de outro campo.
+    const v = lerValoresBrutos(formulario(base));
+    expect(v.preco).toBe("89,90");
+  });
+
+  it("devolve as imagens preenchidas", () => {
+    const v = lerValoresBrutos(
+      formulario({
+        ...base,
+        imagemUrl: ["https://a.com/1.jpg", "https://a.com/2.jpg"],
+        imagemAlt: ["Primeira", "Segunda"],
+      }),
+    );
+    expect(v.imagens).toEqual([
+      { url: "https://a.com/1.jpg", altText: "Primeira" },
+      { url: "https://a.com/2.jpg", altText: "Segunda" },
+    ]);
+  });
+
+  it("preserva o estado da caixa de promoção", () => {
+    expect(lerValoresBrutos(formulario(base)).promocaoAtiva).toBe(false);
+    expect(
+      lerValoresBrutos(formulario({ ...base, promocaoAtiva: "on" })).promocaoAtiva,
+    ).toBe(true);
+  });
+
+  it("carrega o id ao editar, para o formulário continuar sendo edição", () => {
+    // Sem isto, uma recusa de validação transformaria a edição em criação, e
+    // salvar depois criaria um produto duplicado em vez de corrigir o atual.
+    const v = lerValoresBrutos(formulario({ ...base, id: "prod-9" }));
+    expect(v.id).toBe("prod-9");
+  });
+
+  it("concorda com lerEntradaProduto sobre o que foi enviado", () => {
+    // As duas leem o MESMO formulário. Se divergirem, a tela mostra um valor e
+    // o banco recebe outro.
+    const fd = formulario({ ...base, promocaoAtiva: "on", precoPromocional: "59,90" });
+    const brutos = lerValoresBrutos(fd);
+    const entrada = lerEntradaProduto(fd);
+
+    expect(brutos.nome).toBe(entrada.nome);
+    expect(brutos.slug).toBe(entrada.slug);
+    expect(brutos.promocaoAtiva).toBe(entrada.promocaoAtiva);
+    expect(lerPreco(brutos.preco)).toBe(entrada.preco);
+    expect(lerPreco(brutos.precoPromocional)).toBe(entrada.precoPromocional);
   });
 });
 

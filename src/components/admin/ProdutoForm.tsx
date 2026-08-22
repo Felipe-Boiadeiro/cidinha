@@ -4,25 +4,17 @@ import { useActionState, useEffect, useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { CampoDeFormulario } from "./CampoDeFormulario";
-import { GerenciadorDeImagens, type ImagemDoFormulario } from "./GerenciadorDeImagens";
+import { GerenciadorDeImagens } from "./GerenciadorDeImagens";
 import { salvarProduto } from "@/app/admin/produtos/actions";
 import type { EstadoDoFormulario } from "@/modules/catalog/validacao";
+import type { ValoresBrutosDoProduto } from "@/modules/catalog/formulario";
 import type { ProductStatus } from "@/modules/catalog/types";
 
-export interface ValoresDoProduto {
-  id?: string;
-  nome: string;
-  slug: string;
-  descricao: string;
-  descricaoCurta: string;
-  categoriaId: string;
-  marcaId: string;
-  preco: string;
-  precoPromocional: string;
-  promocaoAtiva: boolean;
-  status: ProductStatus;
-  imagens: ImagemDoFormulario[];
-}
+/**
+ * O formulario e o que a acao devolve tem a MESMA forma, de proposito: e o que
+ * permite reabrir a tela com o que foi digitado depois de uma recusa.
+ */
+export type ValoresDoProduto = ValoresBrutosDoProduto;
 
 /**
  * Formulário de produto — o MESMO para criar e para editar.
@@ -44,12 +36,40 @@ export function ProdutoForm({
   podeEscrever: boolean;
   motivoDeBloqueio?: string;
 }) {
-  const [estado, acao, enviando] = useActionState<EstadoDoFormulario, FormData>(
-    salvarProduto,
-    {},
-  );
+  const [estado, acao, enviando] = useActionState<
+    EstadoDoFormulario<ValoresDoProduto>,
+    FormData
+  >(salvarProduto, {});
   const prefixo = useId();
-  const editando = Boolean(valores.id);
+
+  /*
+   * O QUE A TELA MOSTRA depois de uma recusa: o que foi digitado, nao o que
+   * veio do banco.
+   *
+   * O React 19 reseta os campos nao controlados apos a action. Trocar o
+   * `defaultValue` pelos valores devolvidos faz o reset restaurar o que a
+   * pessoa escreveu, em vez de apagar o cadastro inteiro por causa de um campo.
+   */
+  const atuais = estado.valores ?? valores;
+  const editando = Boolean(atuais.id);
+
+  /*
+   * OS SELETORES SAO CONTROLADOS, os campos de texto nao. Nao e inconsistencia.
+   *
+   * Apos a action, o React reseta o formulario. Para `<input>`, ele atualiza o
+   * atributo `value`, entao o reset restaura o valor devolvido pela acao e o
+   * texto sobrevive. Para `<select>`, nao ha atributo equivalente: o reset o
+   * devolve a primeira opcao — "Escolha…" — e o proximo envio chega ao servidor
+   * SEM categoria e SEM marca, mesmo com a tela mostrando o contrario.
+   *
+   * Foi o que aconteceu de verdade: corrigir um campo e salvar de novo passou a
+   * acusar "Escolha uma categoria" num formulario que a mostrava preenchida.
+   * Com estado proprio, o seletor guarda a escolha como o gerenciador de
+   * imagens ja guardava as fotos.
+   */
+  const [categoriaId, setCategoriaId] = useState(atuais.categoriaId);
+  const [marcaId, setMarcaId] = useState(atuais.marcaId);
+  const [status, setStatus] = useState<ProductStatus>(atuais.status);
 
   // useMemo porque `erros` entra nas dependencias do efeito de foco: um array
   // novo a cada render faria o efeito rodar sempre, roubando o foco de quem
@@ -78,8 +98,8 @@ export function ProdutoForm({
 
   return (
     <form action={acao} className="space-y-8">
-      {valores.id && <input type="hidden" name="id" value={valores.id} />}
-      {editando && <input type="hidden" name="slugAtual" value={valores.slug} />}
+      {atuais.id && <input type="hidden" name="id" value={atuais.id} />}
+      {editando && <input type="hidden" name="slugAtual" value={atuais.slug} />}
 
       {!podeEscrever && motivoDeBloqueio && (
         <p className="flex max-w-3xl items-start gap-3 rounded-lg border border-brand-accent/50 bg-surface-raised px-5 py-4 text-sm leading-relaxed text-ink-muted">
@@ -110,7 +130,7 @@ export function ProdutoForm({
               obrigatorio
               erro={erroDe("nome")}
             >
-              {(p) => <input {...p} name="nome" type="text" defaultValue={valores.nome} />}
+              {(p) => <input {...p} name="nome" type="text" defaultValue={atuais.nome} />}
             </CampoDeFormulario>
 
             <CampoDeFormulario
@@ -120,7 +140,7 @@ export function ProdutoForm({
               erro={erroDe("descricaoCurta")}
             >
               {(p) => (
-                <input {...p} name="descricaoCurta" type="text" defaultValue={valores.descricaoCurta} />
+                <input {...p} name="descricaoCurta" type="text" defaultValue={atuais.descricaoCurta} />
               )}
             </CampoDeFormulario>
 
@@ -132,13 +152,13 @@ export function ProdutoForm({
               erro={erroDe("descricao")}
             >
               {(p) => (
-                <textarea {...p} name="descricao" rows={6} defaultValue={valores.descricao} />
+                <textarea {...p} name="descricao" rows={6} defaultValue={atuais.descricao} />
               )}
             </CampoDeFormulario>
 
             <EnderecoDoProduto
               id={`${prefixo}-slug`}
-              valor={valores.slug}
+              valor={atuais.slug}
               editando={editando}
               erro={erroDe("slug")}
             />
@@ -155,7 +175,12 @@ export function ProdutoForm({
               erro={erroDe("categoriaId")}
             >
               {(p) => (
-                <select {...p} name="categoriaId" defaultValue={valores.categoriaId}>
+                <select
+                  {...p}
+                  name="categoriaId"
+                  value={categoriaId}
+                  onChange={(e) => setCategoriaId(e.target.value)}
+                >
                   <option value="">Escolha…</option>
                   {categorias.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -173,7 +198,12 @@ export function ProdutoForm({
               erro={erroDe("marcaId")}
             >
               {(p) => (
-                <select {...p} name="marcaId" defaultValue={valores.marcaId}>
+                <select
+                  {...p}
+                  name="marcaId"
+                  value={marcaId}
+                  onChange={(e) => setMarcaId(e.target.value)}
+                >
                   <option value="">Escolha…</option>
                   {marcas.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -199,7 +229,7 @@ export function ProdutoForm({
                   name="preco"
                   type="text"
                   inputMode="decimal"
-                  defaultValue={valores.preco}
+                  defaultValue={atuais.preco}
                   className={`${p.className} num`}
                 />
               )}
@@ -207,8 +237,8 @@ export function ProdutoForm({
 
             <Promocao
               prefixo={prefixo}
-              precoPromocional={valores.precoPromocional}
-              ativa={valores.promocaoAtiva}
+              precoPromocional={atuais.precoPromocional}
+              ativa={atuais.promocaoAtiva}
               erro={erroDe("precoPromocional")}
             />
 
@@ -221,7 +251,12 @@ export function ProdutoForm({
               erro={erroDe("status")}
             >
               {(p) => (
-                <select {...p} name="status" defaultValue={valores.status}>
+                <select
+                  {...p}
+                  name="status"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ProductStatus)}
+                >
                   <option value="draft">Rascunho</option>
                   <option value="active">Publicado na loja</option>
                   <option value="archived">Arquivado</option>
@@ -232,7 +267,7 @@ export function ProdutoForm({
         </div>
 
         <GerenciadorDeImagens
-          imagensIniciais={valores.imagens}
+          imagensIniciais={atuais.imagens}
           erros={erros}
           desabilitado={!podeEscrever || enviando}
         />

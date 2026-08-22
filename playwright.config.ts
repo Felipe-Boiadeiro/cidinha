@@ -70,6 +70,19 @@ export default defineConfig({
     env: {
       ADMIN_PASSWORD: "senha-de-teste-do-playwright",
       ADMIN_SESSION_SECRET: "segredo-de-teste-com-mais-de-16-caracteres",
+      /*
+       * SEM BANCO, sempre — mesmo que o `.env.local` de quem esta rodando
+       * tenha uma DATABASE_URL.
+       *
+       * A suite descreve a loja sobre o seed: 18 produtos conhecidos, nenhuma
+       * avaliacao, formulario desabilitado. Deixa-la pegar o banco de
+       * desenvolvimento faria os casos passarem ou falharem conforme o que
+       * estivesse gravado naquela maquina naquele dia.
+       *
+       * O fluxo de ESCRITA, que precisa de banco, tem verificacao propria:
+       * `npm run verificar:escrita`.
+       */
+      DATABASE_URL: "",
     },
   },
 });

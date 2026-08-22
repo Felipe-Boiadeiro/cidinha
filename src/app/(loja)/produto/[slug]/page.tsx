@@ -22,21 +22,36 @@ import { SITE_URL } from "@/lib/site";
 import { jsonLdScript } from "@/lib/json-ld";
 
 /**
- * O catálogo é um conjunto finito e conhecido — `generateStaticParams` lista
- * todos os slugs válidos —, então qualquer outro slug pode ser recusado ANTES
- * de renderizar.
+ * SLUG DESCONHECIDO NO BUILD PASSA A SER ACEITO.
  *
- * Isto é o que preserva o 404 de verdade. Com `loading.tsx` no segmento, o
- * Next transmite a resposta em streaming: o status 200 é comprometido no
- * primeiro byte, antes de o render chegar ao `notFound()` — e aí não há como
- * mudá-lo. Recusar o parâmetro aqui evita entrar no render, e o 404 sai
- * correto. Sem isto, buscador indexaria produto inexistente como página boa.
+ * Era `false`, e o motivo original era bom: o catálogo vinha do seed, o
+ * conjunto de slugs era finito e conhecido, e recusar o parâmetro antes de
+ * renderizar garantia um 404 de verdade em vez de um 200 comprometido pelo
+ * streaming do `loading.tsx`.
  *
- * Na Fase 2, com o catálogo no banco, o conjunto deixa de ser conhecido em
- * tempo de build; lá isto volta a `true` e o 404 passa a depender de checagem
- * antes do streaming.
+ * O QUE MUDOU: o painel passou a cadastrar produto. Um produto criado às 15h
+ * não existia quando o build rodou, e com `false` a loja respondia 404 para
+ * ele — o painel salvava, o painel listava, e a vitrine dizia que não existia.
+ * Não foi hipótese: apareceu na verificação do fluxo completo, e é o defeito
+ * que tornaria a funcionalidade inútil em produção.
+ *
+ * Condicionar ao banco não é possível: o Next exige que este valor seja um
+ * booleano estático, e `Boolean(process.env.DATABASE_URL)` é erro de build.
+ *
+ * E O 404? Custou o `loading.tsx` deste segmento, que foi REMOVIDO.
+ *
+ * Medido, não suposto: com o `loading.tsx` presente, produto arquivado
+ * respondia 200 com o corpo da página de "não encontrado" — um soft 404, que
+ * o buscador indexa como página boa. A loja acumularia endereços fantasma a
+ * cada produto que a dona arquivasse.
+ *
+ * Tentei manter os dois recusando no `generateMetadata`, que resolve antes do
+ * streaming. Não resolve: o status continuou 200. O esqueleto de carregamento
+ * e o 404 correto são excludentes aqui, e o 404 vale mais — a página de
+ * produto já é rápida, e status errado não tem como ser percebido nem
+ * corrigido depois.
  */
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const products = await getAllProducts();
@@ -50,7 +65,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Produto não encontrado" };
+
+  // Recusa cedo, antes de montar título e Open Graph para um produto que não
+  // existe. O `notFound()` do corpo continua lá para o caso de o produto sumir
+  // entre a resolução dos metadados e o render.
+  if (!product) notFound();
 
   const description =
     product.shortDescription ?? product.description.slice(0, 155);

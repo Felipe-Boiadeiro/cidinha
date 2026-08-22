@@ -70,10 +70,18 @@ export interface ErroDeValidacao {
  * exporta e tratado como endpoint, e um tipo compartilhado entre duas telas
  * nao tem por que virar isso. Aqui e so tipo, apagado na compilacao.
  */
-export interface EstadoDoFormulario {
+export interface EstadoDoFormulario<V = unknown> {
   erros?: ErroDeValidacao[];
   /** Mensagem geral, para falha que nao pertence a um campo. */
   mensagem?: string;
+  /**
+   * O que foi digitado, devolvido para a tela.
+   *
+   * O React 19 reseta os campos nao controlados depois que uma action roda.
+   * Sem devolver os valores, uma recusa de validacao apagaria o formulario
+   * inteiro e a dona recomecaria o cadastro do zero.
+   */
+  valores?: V;
 }
 
 /**
