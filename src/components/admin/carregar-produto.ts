@@ -1,4 +1,10 @@
-import { getProductBySlug, getCategories, getBrands } from "@/modules/catalog/data";
+import {
+  getProductBySlug,
+  getAllProducts,
+  getCategories,
+  getBrands,
+} from "@/modules/catalog/data";
+import type { ProdutoDoPainel } from "@/modules/catalog/repository/write-contract";
 import { obterRepositorioDeEscrita } from "@/modules/catalog/repository";
 import { autenticacaoConfigurada } from "@/lib/admin-guard";
 import type { ValoresDoProduto } from "./ProdutoForm";
@@ -129,4 +135,34 @@ export async function carregarProduto(
     status: "active",
     imagens: p.images.map((i) => ({ url: i.url, altText: i.altText })),
   };
+}
+
+/**
+ * A listagem do painel, com ou sem banco.
+ *
+ * Com banco, vem de `listarProdutosDoPainel`, que enxerga rascunho e
+ * arquivado. Sem banco, e derivada da vitrine — que so tem publicado, e por
+ * isso todo item aparece como `active`. Nao e disfarce: sem banco nao existe
+ * rascunho para mostrar, porque nao existe onde cria-lo.
+ */
+export async function listarProdutosDoPainelOuVitrine(): Promise<ProdutoDoPainel[]> {
+  const escrita = obterRepositorioDeEscrita();
+  if (escrita) return escrita.listarProdutosDoPainel();
+
+  const [produtos, categorias] = await Promise.all([getAllProducts(), getCategories()]);
+
+  return produtos.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    nome: p.name,
+    status: "active" as const,
+    categoriaId: categorias.find((c) => c.slug === p.categorySlug)?.id ?? "",
+    categoriaNome: categorias.find((c) => c.slug === p.categorySlug)?.name ?? p.categorySlug,
+    marcaNome: p.brandName,
+    preco: p.price,
+    precoPromocional: p.promotionalPrice,
+    promocaoAtiva: p.promotionalPrice !== undefined,
+    imagemUrl: p.image.url,
+    emEstoque: p.inStock,
+  }));
 }

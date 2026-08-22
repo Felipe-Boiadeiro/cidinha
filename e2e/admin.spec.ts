@@ -59,17 +59,26 @@ test("a listagem de produtos lista o catálogo e filtra por estoque", async ({
   await expect(page.getByText("Disponível")).toHaveCount(0);
 });
 
-test("o detalhe do produto desabilita a edição e explica por quê", async ({
+test("sem banco, o formulário fica desabilitado e diz o que destravar", async ({
   page,
 }) => {
+  // A suíte roda COM senha e SEM banco. O motivo exibido precisa ser o do
+  // banco — dizer só "edição indisponível" deixaria quem for configurar o
+  // ambiente sem saber o que falta.
   await page.goto("/admin/produtos/deo-parfum-essencia-ambar");
 
-  await expect(page.getByText(/edição indisponível nesta fase/i)).toBeVisible();
+  await expect(page.getByText(/DATABASE_URL/)).toBeVisible();
 
-  // O formulário existe, mas nenhum campo aceita digitação — a tela não
-  // pode dar a impressão de que salva.
-  const nome = page.getByLabel("Nome");
-  await expect(nome).toBeDisabled();
+  // O formulário existe e nenhum campo aceita digitação — a tela não pode dar
+  // a impressão de que salva.
+  await expect(page.getByLabel("Nome")).toBeDisabled();
+  await expect(page.getByLabel("Preço normal")).toBeDisabled();
+
+  // E não oferece salvar: um botão desabilitado ainda sugere que existe um
+  // caminho, e aqui não existe.
+  await expect(
+    page.getByRole("button", { name: /salvar|criar produto/i }),
+  ).toHaveCount(0);
 });
 
 test("navegar do painel para a loja funciona", async ({ page }) => {

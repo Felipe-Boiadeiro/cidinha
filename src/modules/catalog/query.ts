@@ -67,8 +67,14 @@ export function effectivePrice(product: ProductListItem): number {
   return product.promotionalPrice ?? product.price;
 }
 
-/** Remove acentos e caixa, para busca tolerante ao que o cliente digita. */
-function normalize(value: string): string {
+/**
+ * Remove acentos e caixa, para busca tolerante ao que a pessoa digita.
+ *
+ * Exportada porque o painel busca pela mesma regra. Duas normalizacoes
+ * diferentes fariam "serum" achar o produto na loja e nao acha-lo no painel —
+ * e ninguem associaria a causa.
+ */
+export function normalizarBusca(value: string): string {
   return value
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -164,11 +170,11 @@ export function searchProducts(
   all: ProductListItem[],
   term: string,
 ): ProductListItem[] {
-  const needle = normalize(term);
+  const needle = normalizarBusca(term);
   if (!needle) return [];
 
   return all.filter((product) => {
-    const haystack = normalize(
+    const haystack = normalizarBusca(
       [
         product.name,
         product.brandName,
