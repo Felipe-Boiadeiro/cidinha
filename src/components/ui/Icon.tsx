@@ -49,6 +49,34 @@ const STROKE: Partial<Record<IconName, React.ReactNode>> = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+
+  // --- Acoes do painel -----------------------------------------------------
+  plus: <path d="M12 5v14M5 12h14" />,
+  pencil: (
+    <>
+      <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="m14.5 7.5 3 3" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16" />
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      <path d="m6 7 1 13h10l1-13" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="10" r="1.5" />
+      <path d="m4 17 5-5 4 4 3-2 4 4" />
+    </>
+  ),
+  check: <path d="m5 13 4 4L19 7" />,
+  // Seis pontos: tracos de comprimento zero, que o strokeLinecap="round" do
+  // componente arredonda. Sem o linecap redondo eles nao apareceriam.
+  grip: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   "chevron-down": <path d="m6 9 6 6 6-6" />,
   "chevron-right": <path d="m9 6 6 6-6 6" />,

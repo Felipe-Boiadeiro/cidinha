@@ -1,181 +1,55 @@
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Icon } from "@/components/ui/Icon";
-import {
-  getProductBySlug,
-  getAllProducts,
-  getCategories,
-} from "@/modules/catalog/data";
-import { formatPrice } from "@/modules/catalog/format";
+import { ProdutoForm } from "@/components/admin/ProdutoForm";
+import { ConfirmarExclusao } from "@/components/admin/ConfirmarExclusao";
+import { carregarContexto, carregarProduto } from "@/components/admin/carregar-produto";
+import { arquivarProduto, excluirProduto } from "../actions";
 
-export const metadata = { title: "Detalhe do produto" };
+export const metadata = { title: "Editar produto" };
 
-export async function generateStaticParams() {
-  const produtos = await getAllProducts();
-  return produtos.map((p) => ({ slug: p.slug }));
-}
-
-/**
- * Ficha do produto no painel.
+/*
+ * SEM `generateStaticParams`.
  *
- * Os campos aparecem em formulário DESABILITADO, não em texto corrido, por
- * dois motivos: o layout já é o definitivo (quando a persistência chegar,
- * basta habilitar) e fica evidente para o operador que aquilo é editável em
- * princípio, só não agora.
- *
- * A alternativa — formulário habilitado que perde tudo no próximo request —
- * seria pior que não ter formulário: daria a impressão de que o trabalho foi
- * salvo. Sem banco não existe salvar, e a tela precisa dizer isso.
+ * A ficha do produto era pré-renderizada, o que gerava HTML do painel dentro
+ * do build. Agora ela depende de sessão e do repositório de escrita, e nenhum
+ * dos dois existe em tempo de build.
  */
+
 export default async function AdminProdutoDetalhe({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ salvo?: string }>;
 }) {
-  const { slug } = await params;
-  const produto = await getProductBySlug(slug);
+  const [{ slug }, busca, contexto] = await Promise.all([
+    params,
+    searchParams,
+    carregarContexto(),
+  ]);
+
+  const produto = await carregarProduto(slug);
   if (!produto) notFound();
 
-  // A categoria pelo NOME, não pelo slug. "perfumes" em minúscula é
-  // identificador de URL; quem opera o painel lê "Perfumes", que é como a
-  // categoria aparece em todo o resto do site.
-  const categorias = await getCategories();
-  const nomeDaCategoria =
-    categorias.find((c) => c.slug === produto.categorySlug)?.name ??
-    produto.categorySlug;
+  const arquivado = produto.status === "archived";
 
   return (
     <AdminShell
-      title={produto.name}
-      description={`${produto.brandName} · ${nomeDaCategoria}`}
+      title={produto.nome}
+      description={`Endereço na loja: /produto/${produto.slug}`}
     >
-      <Link
-        href="/admin/produtos"
-        className="mb-6 inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary hover:underline"
-      >
-        <Icon name="arrow-right" size={14} className="rotate-180" />
-        Voltar para produtos
-      </Link>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/admin/produtos"
+          className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary hover:underline"
+        >
+          <Icon name="arrow-right" size={14} className="rotate-180" />
+          Voltar para produtos
+        </Link>
 
-      {/* Aviso de persistência — a razão de o formulário estar desabilitado */}
-      <p className="mb-8 flex max-w-3xl items-start gap-3 rounded-lg border border-brand-accent/50 bg-surface-raised px-5 py-4 text-sm leading-relaxed text-ink-muted">
-        <Icon name="seal" size={18} className="mt-0.5 shrink-0 text-brand-accent" />
-        <span>
-          <strong className="font-semibold text-ink">
-            Edição indisponível nesta fase.
-          </strong>{" "}
-          O catálogo vive em memória até o banco de dados entrar (Fase 2), e
-          qualquer alteração se perderia na próxima requisição. Preferimos
-          desabilitar a mostrar um formulário que finge salvar. O layout já é
-          o definitivo: quando a persistência chegar, os campos são habilitados
-          sem redesenho.
-        </span>
-      </p>
-
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-        {/* Imagens */}
-        <section aria-labelledby="imagens">
-          <h2 id="imagens" className="mb-3 text-eyebrow text-ink-muted">
-            Imagens ({produto.images.length})
-          </h2>
-          <div className="grid grid-cols-2 gap-3">
-            {produto.images.map((img, i) => (
-              <figure key={img.url + i} className="overflow-hidden rounded-lg border border-border">
-                <Image
-                  src={img.url}
-                  alt={img.altText}
-                  width={300}
-                  height={300}
-                  className="aspect-square w-full object-cover"
-                />
-                <figcaption className="bg-surface-raised px-3 py-2 text-xs leading-snug text-ink-muted">
-                  {img.altText}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-        {/* Campos */}
-        <div className="space-y-8">
-          <fieldset disabled className="space-y-4">
-            <legend className="mb-3 text-eyebrow text-ink-muted">
-              Dados do produto
-            </legend>
-
-            <Campo label="Nome" value={produto.name} />
-            <Campo label="Slug" value={produto.slug} />
-            <Campo label="Marca" value={produto.brandName} />
-            <Campo label="Categoria" value={nomeDaCategoria} />
-            <Campo
-              label="Descrição curta"
-              value={produto.shortDescription ?? "—"}
-            />
-            <Campo label="Descrição" value={produto.description} multiline />
-          </fieldset>
-
-          {/* Variações */}
-          <section aria-labelledby="variacoes">
-            <h2 id="variacoes" className="mb-3 text-eyebrow text-ink-muted">
-              Variações ({produto.variants.length})
-            </h2>
-            <div className="overflow-x-auto rounded-lg border border-border bg-surface-raised">
-              <table className="w-full min-w-[26rem] text-left text-sm">
-                <thead className="border-b border-border">
-                  <tr className="text-2xs uppercase tracking-[0.1em] text-ink-muted">
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Opção</th>
-                    <th scope="col" className="px-4 py-2.5 text-right font-semibold">Preço</th>
-                    <th scope="col" className="px-4 py-2.5 text-right font-semibold">Promocional</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Estoque</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {produto.variants.map((v) => (
-                    <tr key={v.id}>
-                      <td className="num px-4 py-2.5 font-medium text-ink">{v.label}</td>
-                      <td className="num px-4 py-2.5 text-right text-ink-muted">
-                        {formatPrice(v.price)}
-                      </td>
-                      <td className="num px-4 py-2.5 text-right text-ink">
-                        {v.promotionalPrice ? formatPrice(v.promotionalPrice) : "—"}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span
-                          className={`rounded-xs px-2 py-1 text-2xs font-semibold uppercase tracking-[0.1em] ${
-                            v.inStock
-                              ? "bg-success-50 text-success-700"
-                              : "bg-error-50 text-error-700"
-                          }`}
-                        >
-                          {v.inStock ? "Disponível" : "Esgotado"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {/* Atributos */}
-          {Object.keys(produto.attributes).length > 0 && (
-            <section aria-labelledby="atributos">
-              <h2 id="atributos" className="mb-3 text-eyebrow text-ink-muted">
-                Atributos
-              </h2>
-              <dl className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
-                {Object.entries(produto.attributes).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
-                    <dt className="text-ink-muted">{k}</dt>
-                    <dd className="text-right text-ink">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
-
+        {produto.status === "active" && (
           <Link
             href={`/produto/${produto.slug}`}
             className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary hover:underline"
@@ -183,35 +57,93 @@ export default async function AdminProdutoDetalhe({
             Ver na loja
             <Icon name="arrow-right" size={14} />
           </Link>
-        </div>
+        )}
       </div>
-    </AdminShell>
-  );
-}
 
-function Campo({
-  label,
-  value,
-  multiline,
-}: {
-  label: string;
-  value: string;
-  multiline?: boolean;
-}) {
-  const id = `campo-${label.toLowerCase().replace(/\s+/g, "-")}`;
-  const classe =
-    "w-full rounded-sm border border-border bg-surface-sunken px-3 py-2.5 text-sm text-ink disabled:cursor-not-allowed";
-
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs text-ink-muted">
-        {label}
-      </label>
-      {multiline ? (
-        <textarea id={id} defaultValue={value} rows={4} className={classe} />
-      ) : (
-        <input id={id} type="text" defaultValue={value} className={classe} />
+      {busca.salvo === "1" && (
+        <p
+          role="status"
+          className="mb-8 flex max-w-3xl items-start gap-3 rounded-lg border border-success-700/30 bg-success-50 px-5 py-4 text-sm leading-relaxed text-success-700"
+        >
+          <Icon name="check" size={18} className="mt-0.5 shrink-0" />
+          <span>
+            <strong className="font-semibold">Alterações salvas.</strong>{" "}
+            {produto.status === "draft"
+              ? "O produto continua como rascunho e ainda não aparece na loja."
+              : "A loja já mostra a versão nova."}
+          </span>
+        </p>
       )}
-    </div>
+
+      <ProdutoForm
+        valores={produto}
+        categorias={contexto.categorias}
+        marcas={contexto.marcas}
+        podeEscrever={contexto.podeEscrever}
+        motivoDeBloqueio={contexto.motivoDeBloqueio}
+      />
+
+      {contexto.podeEscrever && produto.id && (
+        <section
+          aria-labelledby="zona-de-risco"
+          className="mt-12 rounded-lg border border-error-700/30 bg-error-50/40 p-6"
+        >
+          <h2 id="zona-de-risco" className="font-display text-lg text-error-700">
+            Tirar da loja
+          </h2>
+
+          {arquivado ? (
+            /*
+             * A exclusão definitiva só existe DENTRO do arquivo.
+             *
+             * Quem quer apagar precisa arquivar primeiro. Assim o clique errado
+             * na listagem custa um arquivamento reversível, nunca um produto
+             * perdido — e chegar até aqui já é um segundo ato deliberado.
+             */
+            <>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                Este produto está arquivado: não aparece na loja e continua
+                guardado aqui. Para trazê-lo de volta, mude a situação para
+                <strong className="text-ink"> Publicado na loja</strong> no
+                formulário acima e salve.
+              </p>
+
+              <div className="mt-4">
+                <ConfirmarExclusao
+                  rotuloDoBotao="Apagar definitivamente"
+                  titulo="Apagar este produto de vez?"
+                  consequencia={
+                    `"${produto.nome}" e todas as suas imagens saem do banco de ` +
+                    "dados. Isto não tem volta — nem pelo arquivo, nem por aqui."
+                  }
+                  rotuloDeConfirmacao="Apagar de vez"
+                  acao={excluirProduto}
+                  camposOcultos={{ id: produto.id }}
+                />
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                Arquivar tira o produto da loja na hora e mantém tudo guardado
+                aqui. Dá para trazer de volta quando quiser.
+              </p>
+
+              <form action={arquivarProduto} className="mt-4">
+                <input type="hidden" name="id" value={produto.id} />
+                <input type="hidden" name="slug" value={produto.slug} />
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-error-700/50 px-4 text-xs font-semibold uppercase tracking-[0.1em] text-error-700 transition-colors hover:border-error-700"
+                >
+                  <Icon name="package" size={15} />
+                  Arquivar produto
+                </button>
+              </form>
+            </>
+          )}
+        </section>
+      )}
+    </AdminShell>
   );
 }

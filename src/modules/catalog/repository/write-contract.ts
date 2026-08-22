@@ -1,4 +1,33 @@
 import type { EntradaProduto, EntradaCategoria } from "../validacao";
+import type { ProductStatus } from "../types";
+
+/**
+ * Linha da listagem do PAINEL.
+ *
+ * Diferente de `ProductListItem`: traz `status` e os IDs de categoria e marca,
+ * que a vitrine nao usa e o formulario precisa. E inclui rascunho e arquivado
+ * — a vitrine so enxerga `active`, e um painel que escondesse o rascunho
+ * deixaria a dona sem como voltar ao produto que comecou a cadastrar ontem.
+ */
+export interface ProdutoDoPainel {
+  id: string;
+  slug: string;
+  nome: string;
+  status: ProductStatus;
+  categoriaId: string;
+  categoriaNome: string;
+  marcaNome: string;
+  preco: number;
+  precoPromocional?: number;
+  promocaoAtiva: boolean;
+  imagemUrl?: string;
+  emEstoque: boolean;
+}
+
+/** O produto no formato que o formulario preenche. */
+export interface ProdutoParaEdicao extends EntradaProduto {
+  id: string;
+}
 
 /**
  * FRONTEIRA DE ESCRITA.
@@ -18,6 +47,12 @@ import type { EntradaProduto, EntradaCategoria } from "../validacao";
  * para a ficha recem-criada, e e o que a dona reconhece.
  */
 export interface CatalogWriteRepository {
+  /** TODOS os produtos, inclusive rascunho e arquivado. */
+  listarProdutosDoPainel(): Promise<ProdutoDoPainel[]>;
+
+  /** O produto pelo slug, em qualquer situacao. `null` se nao existir. */
+  obterProdutoParaEdicao(slug: string): Promise<ProdutoParaEdicao | null>;
+
   criarProduto(entrada: EntradaProduto): Promise<string>;
   atualizarProduto(id: string, entrada: EntradaProduto): Promise<void>;
 

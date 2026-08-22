@@ -1,6 +1,10 @@
 import { obterDb } from "@/lib/db";
 import type { EntradaProduto } from "../validacao";
-import type { CatalogWriteRepository } from "./write-contract";
+import type {
+  CatalogWriteRepository,
+  ProdutoDoPainel,
+  ProdutoParaEdicao,
+} from "./write-contract";
 
 /**
  * Escrita sobre Postgres — a ÚNICA implementação do contrato de escrita.
@@ -56,7 +60,84 @@ function camposDasImagens(entrada: EntradaProduto) {
 export function criarPrismaWriteRepository(): CatalogWriteRepository {
   const db = obterDb();
 
+  /** Tudo que o painel precisa junto do produto. */
+  const INCLUDE_PAINEL = {
+    brand: true,
+    category: true,
+    images: { orderBy: { position: "asc" } },
+    variants: { orderBy: { price: "asc" }, include: { inventory: true } },
+  } as const;
+
+  /** Decimal do Prisma -> number. Deixa-lo vazar exibiria "[object Object]". */
+  const numero = (v: unknown): number => (typeof v === "number" ? v : Number(v));
+
   return {
+    /**
+     * SEM filtro de status — e a diferenca inteira entre esta listagem e a da
+     * loja. O painel precisa mostrar o rascunho para a dona poder retomar o
+     * cadastro, e o arquivado para poder restaurar.
+     */
+    async listarProdutosDoPainel(): Promise<ProdutoDoPainel[]> {
+      const linhas = await db.product.findMany({
+        include: INCLUDE_PAINEL,
+        orderBy: { createdAt: "desc" },
+      });
+
+      return linhas.map((linha) => {
+        const v = linha.variants[0];
+        const inv = v?.inventory;
+
+        return {
+          id: linha.id,
+          slug: linha.slug,
+          nome: linha.name,
+          status: linha.status,
+          categoriaId: linha.categoryId,
+          categoriaNome: linha.category.name,
+          marcaNome: linha.brand.name,
+          preco: v ? numero(v.price) : 0,
+          // O painel mostra o valor GUARDADO, ligado ou nao — e a coluna de
+          // situacao que diz se ele esta valendo. Esconde-lo aqui faria a dona
+          // achar que perdeu o numero ao desligar a promocao.
+          precoPromocional:
+            v?.promotionalPrice === null || v?.promotionalPrice === undefined
+              ? undefined
+              : numero(v.promotionalPrice),
+          promocaoAtiva: v?.promotionalPriceActive ?? false,
+          imagemUrl: linha.images[0]?.url,
+          emEstoque: inv ? inv.quantityAvailable - inv.quantityReserved > 0 : false,
+        };
+      });
+    },
+
+    async obterProdutoParaEdicao(slug): Promise<ProdutoParaEdicao | null> {
+      const linha = await db.product.findUnique({
+        where: { slug },
+        include: INCLUDE_PAINEL,
+      });
+      if (!linha) return null;
+
+      const v = linha.variants[0];
+
+      return {
+        id: linha.id,
+        nome: linha.name,
+        slug: linha.slug,
+        descricao: linha.description,
+        descricaoCurta: linha.shortDescription ?? undefined,
+        categoriaId: linha.categoryId,
+        marcaId: linha.brandId,
+        preco: v ? numero(v.price) : 0,
+        precoPromocional:
+          v?.promotionalPrice === null || v?.promotionalPrice === undefined
+            ? undefined
+            : numero(v.promotionalPrice),
+        promocaoAtiva: v?.promotionalPriceActive ?? false,
+        status: linha.status,
+        imagens: linha.images.map((i) => ({ url: i.url, altText: i.altText })),
+      };
+    },
+
     /**
      * TRANSAÇÃO, não três gravações soltas.
      *

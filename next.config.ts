@@ -48,7 +48,8 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}${juntar(scriptsDeTerceiro)}`,
   // O Tailwind e o próprio componente de distribuição usam style inline.
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://images.unsplash.com${juntar(imagensDeTerceiro)}`,
+  // `https:` em vez de uma lista de hosts. Ver a nota em `remotePatterns`.
+  `img-src 'self' data: blob: https:${juntar(imagensDeTerceiro)}`,
   // As fontes são auto-hospedadas pelo next/font — nenhum domínio externo.
   "font-src 'self'",
   `connect-src 'self'${desenvolvimento ? " ws: wss:" : ""}${juntar(conexoesDeTerceiro)}`,
@@ -63,17 +64,25 @@ const csp = [
 const nextConfig: NextConfig = {
   images: {
     /**
-     * Fase 1 usa fotografia de banco licenciada (ver ADR-012).
-     * Na Fase 2 este host é substituído pelo bucket Cloudflare R2 (ADR-007).
-     * Todo asset provisório está registrado em ASSETS.md.
+     * QUALQUER host https.
+     *
+     * Era só `images.unsplash.com`, e isso funcionava enquanto o catálogo vinha
+     * do seed. Com o cadastro pelo painel, a dona cola o endereço da foto de
+     * onde ela estiver — o site do fornecedor, o Drive, o Instagram. Com uma
+     * lista fechada, `next/image` responderia 400 e a foto simplesmente não
+     * apareceria: sem mensagem, sem pista, e cada host novo exigiria alteração
+     * de código e um deploy.
+     *
+     * O QUE ISSO PASSA A PERMITIR, dito com todas as letras: o otimizador de
+     * imagem do Next passa a buscar o endereço que for cadastrado. É o
+     * servidor da loja fazendo a requisição, não o navegador da visitante.
+     * Quem cadastra precisa ter a senha do painel — foi por isso que a senha
+     * veio ANTES desta mudança, e não depois.
+     *
+     * `protocol: "https"` continua fechado: http seria bloqueado pela CSP da
+     * própria loja, e a validação de cadastro já recusa antes de gravar.
      */
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        pathname: "/**",
-      },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "**" }],
     formats: ["image/avif", "image/webp"],
   },
 

@@ -39,6 +39,15 @@ export const NOMES_DE_ICONE = [
   "kit",
   "mail",
   "phone",
+
+  // Acoes do painel. Entraram com a area de gestao de produtos: sao os unicos
+  // icones do conjunto que nunca aparecem na vitrine.
+  "plus",
+  "pencil",
+  "trash",
+  "image",
+  "check",
+  "grip",
 ] as const;
 
 export type IconName = (typeof NOMES_DE_ICONE)[number];

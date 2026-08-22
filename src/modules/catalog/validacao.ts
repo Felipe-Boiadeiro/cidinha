@@ -64,6 +64,19 @@ export interface ErroDeValidacao {
 }
 
 /**
+ * O que a Server Action devolve para a tela.
+ *
+ * Vive AQUI, e nao num arquivo "use server": tudo que um modulo "use server"
+ * exporta e tratado como endpoint, e um tipo compartilhado entre duas telas
+ * nao tem por que virar isso. Aqui e so tipo, apagado na compilacao.
+ */
+export interface EstadoDoFormulario {
+  erros?: ErroDeValidacao[];
+  /** Mensagem geral, para falha que nao pertence a um campo. */
+  mensagem?: string;
+}
+
+/**
  * A URL é utilizável como imagem de produto?
  *
  * Exige `https`. Não é purismo: a CSP da loja declara `img-src https:`, então

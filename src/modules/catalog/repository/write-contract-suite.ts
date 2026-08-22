@@ -45,11 +45,19 @@ export function verificarContratoDeEscrita(
     });
 
     afterAll(async () => {
-      // A limpeza usa o próprio contrato: se `excluirProduto` estiver quebrado,
-      // a suíte deixa lixo e a próxima execução acusa — que é melhor que uma
-      // limpeza por fora escondendo o defeito.
+      /*
+       * A limpeza usa `obterProdutoParaEdicao`, NAO a leitura da vitrine.
+       *
+       * A vitrine so enxerga `active`: os produtos que estes casos criam como
+       * rascunho ou arquivam no meio ficariam para tras, e a proxima execucao
+       * falharia por colisao de slug — um defeito inventado pela limpeza.
+       *
+       * Continua usando o proprio contrato de proposito: se `excluirProduto`
+       * quebrar, a suite deixa lixo e a proxima execucao acusa, em vez de uma
+       * limpeza por fora esconder o defeito.
+       */
       for (const slug of criados) {
-        const p = await leitura.getProductBySlug(slug);
+        const p = await escrita.obterProdutoParaEdicao(slug);
         if (p) await escrita.excluirProduto(p.id);
       }
       for (const id of categoriasCriadas) {
@@ -163,6 +171,56 @@ export function verificarContratoDeEscrita(
 
       // Mas continua no banco: excluí-lo no fim ainda tem de funcionar.
       expect(await escrita.contarProdutosDaCategoria(categoriaId)).toBeGreaterThan(0);
+    });
+
+    it("o painel enxerga rascunho e arquivado, que a vitrine nao ve", async () => {
+      // E a diferenca entre a listagem do painel e a da loja. Um painel que
+      // escondesse o rascunho deixaria a dona sem como voltar ao produto que
+      // comecou a cadastrar ontem.
+      const rascunho = entrada({ status: "draft" });
+      const slugRascunho = await escrita.criarProduto(rascunho);
+      criados.push(slugRascunho);
+
+      expect(await leitura.getProductBySlug(slugRascunho)).toBeNull();
+
+      const doPainel = await escrita.listarProdutosDoPainel();
+      const achado = doPainel.find((p) => p.slug === slugRascunho);
+      expect(achado).toBeDefined();
+      expect(achado!.status).toBe("draft");
+    });
+
+    it("devolve o produto pronto para o formulario, com os ids", async () => {
+      // O formulario precisa de categoriaId e marcaId para marcar o seletor
+      // certo. A vitrine so entrega os slugs, que nao servem para isso.
+      const e = entrada({ preco: 120, precoPromocional: 90, promocaoAtiva: true });
+      const slug = await escrita.criarProduto(e);
+      criados.push(slug);
+
+      const paraEditar = await escrita.obterProdutoParaEdicao(slug);
+      expect(paraEditar).not.toBeNull();
+      expect(paraEditar!.categoriaId).toBe(categoriaId);
+      expect(paraEditar!.marcaId).toBe(marcaId);
+      expect(paraEditar!.preco).toBe(120);
+      expect(paraEditar!.precoPromocional).toBe(90);
+      expect(paraEditar!.promocaoAtiva).toBe(true);
+      expect(paraEditar!.imagens).toHaveLength(2);
+    });
+
+    it("entrega o preco promocional guardado mesmo com a promocao desligada", async () => {
+      // A vitrine esconde esse valor; o formulario TEM de mostra-lo, senao
+      // religar a promocao obrigaria a redigitar o numero — que e exatamente o
+      // que o campo promotionalPriceActive existe para evitar.
+      const e = entrada({ preco: 120, precoPromocional: 90, promocaoAtiva: false });
+      const slug = await escrita.criarProduto(e);
+      criados.push(slug);
+
+      const paraEditar = await escrita.obterProdutoParaEdicao(slug);
+      expect(paraEditar!.precoPromocional).toBe(90);
+      expect(paraEditar!.promocaoAtiva).toBe(false);
+    });
+
+    it("devolve null para slug que nao existe", async () => {
+      expect(await escrita.obterProdutoParaEdicao("nao-existe-mesmo")).toBeNull();
     });
 
     it("recusa slug duplicado em vez de gravar por cima", async () => {
