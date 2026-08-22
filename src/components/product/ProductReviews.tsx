@@ -1,3 +1,4 @@
+import { formatarDataPorExtenso } from "@/lib/data-br";
 import { Rating } from "@/components/ui/Rating";
 import type { AvaliacaoResumo, Review } from "@/modules/reviews/types";
 
@@ -12,14 +13,6 @@ import type { AvaliacaoResumo, Review } from "@/modules/reviews/types";
  */
 
 const NOTAS = [5, 4, 3, 2, 1] as const;
-
-function formatarData(iso: string): string {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export function ProductReviews({
   reviews,
@@ -104,7 +97,7 @@ export function ProductReviews({
                     {review.authorName}
                   </p>
                   <p className="text-xs text-ink-muted">
-                    {formatarData(review.createdAt)}
+                    {formatarDataPorExtenso(review.createdAt)}
                   </p>
                 </div>
                 <Rating

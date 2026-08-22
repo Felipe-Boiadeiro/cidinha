@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Rating } from "@/components/ui/Rating";
 import { getFilaDeModeracao } from "@/modules/reviews/data";
 import type { Review } from "@/modules/reviews/types";
+import { formatarDataCurta } from "@/lib/data-br";
 
 export const metadata = { title: "Avaliações" };
 
@@ -122,7 +123,7 @@ function Secao({
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="font-medium text-ink">{a.authorName}</p>
                 <p className="num text-xs text-ink-muted">
-                  {new Date(a.createdAt).toLocaleDateString("pt-BR")}
+                  {formatarDataCurta(a.createdAt)}
                 </p>
               </div>
 
