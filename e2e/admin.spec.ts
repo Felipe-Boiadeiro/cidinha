@@ -1,17 +1,22 @@
 import { test, expect } from "@playwright/test";
+import { entrarNoPainel } from "./apoio/painel";
 
 /**
  * Painel administrativo.
  *
- * Dois comportamentos aqui não são cosméticos e precisam de teste:
- * o aviso de rota desprotegida e o formulário desabilitado. Ambos existem
- * para não enganar quem opera — se alguém os remover por engano, o painel
- * passa a mentir sobre segurança e sobre persistência.
+ * O formulário desabilitado não é cosmético e precisa de teste: existe para
+ * não enganar quem opera — se alguém o habilitar por engano antes de haver
+ * onde gravar, o painel passa a mentir sobre persistência.
+ *
+ * O aviso do topo mudou de dono: agora que existe senha, ele é sobre a
+ * sessão, e vive em `admin-sessao.spec.ts` junto com o resto da autenticação.
+ *
+ * Todo caso aqui entra no painel primeiro. Antes da senha isso era
+ * desnecessário, e é justamente essa a diferença que a Tarefa 1 introduziu.
  */
 
-test("o painel avisa que a rota não tem proteção", async ({ page }) => {
-  await page.goto("/admin");
-  await expect(page.getByText(/rota sem proteção/i)).toBeVisible();
+test.beforeEach(async ({ page }) => {
+  await entrarNoPainel(page);
 });
 
 test("o painel não é indexável", async ({ page }) => {

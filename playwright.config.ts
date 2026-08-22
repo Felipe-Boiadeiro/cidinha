@@ -55,5 +55,21 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    /*
+     * O painel roda PROTEGIDO nos testes, porque é assim que ele roda em
+     * produção. Sem estas variáveis o `proxy` não barra ninguém, e a suíte
+     * passaria a exercitar um painel aberto — justamente o caminho que não é
+     * o de verdade.
+     *
+     * ATENÇÃO ao `reuseExistingServer`: se você já tiver um `npm run dev`
+     * aberto sem estas variáveis, o Playwright reaproveita AQUELE servidor e
+     * ignora o que está escrito aqui. Os testes de sessão então falham por
+     * motivo que não tem nada a ver com o código. Derrube o dev server antes
+     * de rodar a suíte.
+     */
+    env: {
+      ADMIN_PASSWORD: "senha-de-teste-do-playwright",
+      ADMIN_SESSION_SECRET: "segredo-de-teste-com-mais-de-16-caracteres",
+    },
   },
 });

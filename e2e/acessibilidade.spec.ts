@@ -1,5 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { entrarNoPainel } from "./apoio/painel";
+
+interface Rota {
+  nome: string;
+  url: string;
+  /** Rota do painel: precisa de sessão, senão cai no login. */
+  comSessao?: boolean;
+}
 
 /**
  * Auditoria automatizada de acessibilidade (RNF05 / SDD §14).
@@ -16,7 +24,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
-const ROTAS = [
+const ROTAS: Rota[] = [
   { nome: "Home", url: "/" },
   { nome: "Catálogo", url: "/catalogo" },
   { nome: "Catálogo filtrado", url: "/catalogo?marca=natura&sort=menor-preco" },
@@ -38,17 +46,47 @@ const ROTAS = [
   { nome: "404", url: "/pagina-que-nao-existe" },
   // O painel administrativo segue a mesma régua de acessibilidade da loja:
   // ADR-010 permite divergir no visual, não nos princípios técnicos.
-  { nome: "Admin — visão geral", url: "/admin" },
-  { nome: "Admin — produtos", url: "/admin/produtos" },
-  { nome: "Admin — detalhe do produto", url: "/admin/produtos/deo-parfum-essencia-ambar" },
-  { nome: "Admin — estoque", url: "/admin/estoque" },
-  { nome: "Admin — categorias", url: "/admin/categorias" },
-  { nome: "Admin — marcas", url: "/admin/marcas" },
+  //
+  // `comSessao` não é detalhe de configuração: sem entrar, TODAS estas rotas
+  // redirecionam para o login, e o axe passaria a auditar a tela de entrada
+  // seis vezes seguidas. Os testes continuariam verdes, provando nada sobre
+  // as telas que dizem cobrir.
+  { nome: "Admin — entrar", url: "/admin/entrar" },
+  { nome: "Admin — visão geral", url: "/admin", comSessao: true },
+  { nome: "Admin — produtos", url: "/admin/produtos", comSessao: true },
+  { nome: "Admin — detalhe do produto", url: "/admin/produtos/deo-parfum-essencia-ambar", comSessao: true },
+  { nome: "Admin — estoque", url: "/admin/estoque", comSessao: true },
+  { nome: "Admin — categorias", url: "/admin/categorias", comSessao: true },
+  { nome: "Admin — marcas", url: "/admin/marcas", comSessao: true },
 ];
+
+/**
+ * Abre a rota e GARANTE que é ela que está na tela.
+ *
+ * TRAVA CONTRA AUDITORIA FANTASMA: se a rota redirecionar, o axe analisa a
+ * página de destino e o teste passa sem ter olhado o que promete olhar. Foi
+ * exatamente o que aconteceu quando a senha do painel entrou — as seis rotas
+ * de /admin passaram a cair no login, e a suíte seguiu verde.
+ *
+ * Vive aqui, e não dentro de um dos laços, porque os DOIS auditam a mesma
+ * lista. A correção em um só deixaria o outro cego.
+ */
+async function abrirRota(page: Page, rota: Rota) {
+  if (rota.comSessao) await entrarNoPainel(page);
+
+  await page.goto(rota.url);
+
+  const esperado = new URL(rota.url, "http://localhost:3000");
+  const atual = new URL(page.url());
+  expect(
+    atual.pathname + atual.search,
+    `${rota.nome} redirecionou: a auditoria olharia a página errada`,
+  ).toBe(esperado.pathname + esperado.search);
+}
 
 for (const rota of ROTAS) {
   test(`${rota.nome} sem violações de acessibilidade`, async ({ page }) => {
-    await page.goto(rota.url);
+    await abrirRota(page, rota);
 
     const resultado = await new AxeBuilder({ page })
       .withTags(TAGS)
@@ -130,7 +168,7 @@ const REGRAS_DE_TITULO = ["page-has-heading-one", "heading-order"];
 
 for (const rota of ROTAS) {
   test(`${rota.nome} tem estrutura de títulos correta`, async ({ page }) => {
-    await page.goto(rota.url);
+    await abrirRota(page, rota);
 
     const resultado = await new AxeBuilder({ page })
       .withRules(REGRAS_DE_TITULO)

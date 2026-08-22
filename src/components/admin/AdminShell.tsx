@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/Icon";
+import { autenticacaoConfigurada, temSessaoValida } from "@/lib/admin-guard";
+import { sair } from "@/app/admin/entrar/actions";
 
 /**
  * Casca do painel administrativo.
@@ -10,10 +12,15 @@ import { Icon, type IconName } from "@/components/ui/Icon";
  * O ADR-010 permite essa divergência visual — o que não pode divergir são os
  * princípios técnicos (acessibilidade, responsividade, tokens).
  *
- * O aviso de rota desprotegida é permanente e deliberado: não existe
- * autenticação ainda (Auth.js entra na Fase 2). Simular um login que não
- * valida nada seria pior que não ter login — daria falsa sensação de
- * segurança a quem opera.
+ * O AVISO DO TOPO TEM DUAS VERSÕES, e a escolha entre elas não é estética.
+ *
+ * Sem `ADMIN_PASSWORD`, o aviso vermelho de rota aberta continua — porque
+ * continua verdadeiro: qualquer pessoa com o endereço entra.
+ *
+ * Com a senha configurada, aquele texto passaria a MENTIR, e um aviso falso é
+ * pior que nenhum: treina quem opera a ignorar o que está escrito em vermelho.
+ * No lugar dele entra o que é verdade agora — há senha, mas ela é única e não
+ * distingue quem entrou. Perfis de acesso continuam dependendo do Auth.js.
  */
 
 const NAV = [
@@ -25,7 +32,7 @@ const NAV = [
   { label: "Avaliações", href: "/admin/avaliacoes", icon: "star" as IconName },
 ];
 
-export function AdminShell({
+export async function AdminShell({
   title,
   description,
   children,
@@ -34,6 +41,9 @@ export function AdminShell({
   description?: string;
   children: React.ReactNode;
 }) {
+  const protegido = autenticacaoConfigurada();
+  const comSessao = protegido && (await temSessaoValida());
+
   return (
     <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
       {/* Navegação */}
@@ -98,18 +108,47 @@ export function AdminShell({
 
       {/* Conteúdo */}
       <div className="min-w-0 flex-1">
-        {/* Aviso permanente — a rota não tem proteção nenhuma ainda. */}
-        <div className="border-b border-error-700/30 bg-error-50 px-5 py-3 lg:px-8">
-          <p className="flex items-start gap-2.5 text-xs leading-relaxed text-error-700">
-            <Icon name="shield" size={16} className="mt-0.5 shrink-0" />
-            <span>
-              <strong className="font-semibold">Rota sem proteção.</strong>{" "}
-              A autenticação com controle de acesso entra na Fase 2, junto com
-              o banco de dados. Até lá, qualquer pessoa com o endereço acessa
-              esta página — não use com dados reais.
-            </span>
-          </p>
-        </div>
+        {protegido ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-brand-accent/50 bg-surface-raised px-5 py-3 lg:px-8">
+            <p className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-muted">
+              <Icon
+                name="shield"
+                size={16}
+                className="mt-0.5 shrink-0 text-brand-accent"
+              />
+              <span>
+                <strong className="font-semibold text-ink">
+                  Senha única, sem perfis de acesso.
+                </strong>{" "}
+                Todo mundo que tem a senha pode tudo, e o painel não registra
+                quem fez o quê. Perfis separados dependem do Auth.js, na Fase 2.
+              </span>
+            </p>
+
+            {comSessao && (
+              <form action={sair}>
+                <button
+                  type="submit"
+                  className="min-h-11 shrink-0 text-xs font-semibold uppercase tracking-[0.1em] text-brand-primary hover:underline"
+                >
+                  Sair
+                </button>
+              </form>
+            )}
+          </div>
+        ) : (
+          <div className="border-b border-error-700/30 bg-error-50 px-5 py-3 lg:px-8">
+            <p className="flex items-start gap-2.5 text-xs leading-relaxed text-error-700">
+              <Icon name="shield" size={16} className="mt-0.5 shrink-0" />
+              <span>
+                <strong className="font-semibold">Rota sem proteção.</strong>{" "}
+                Este ambiente não tem <code>ADMIN_PASSWORD</code> configurada,
+                então qualquer pessoa com o endereço acessa esta página. O
+                painel está em somente leitura — não use com dados reais.
+              </span>
+            </p>
+          </div>
+        )}
 
         <main className="px-5 py-8 lg:px-8 lg:py-10">
           <header className="mb-8">
