@@ -95,7 +95,15 @@ export interface ProductListItem {
   brandName: string;
   brandSlug: string;
   categorySlug: string;
-  image: { url: string; altText: string };
+  /**
+   * OPCIONAL — a loja abriu com produtos ainda nao fotografados.
+   *
+   * A alternativa seria pendurar foto de banco de imagens num produto de marca
+   * real, que e o erro que este projeto ja corrigiu uma vez: cinco fotos
+   * exibiam marcas de terceiros em produtos anunciados como de outra marca.
+   * Ausencia dita na tela e melhor que foto de outro produto.
+   */
+  image?: { url: string; altText: string };
   price: number;
   promotionalPrice?: number;
   /** Percentual inteiro de desconto, quando há preço promocional. */

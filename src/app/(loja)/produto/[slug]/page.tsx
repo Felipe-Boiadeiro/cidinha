@@ -82,7 +82,11 @@ export async function generateMetadata({
       type: "website",
       title: `${product.name} — ${product.brandName}`,
       description,
-      images: [{ url: product.image.url, alt: product.image.altText }],
+      // Sem foto, o Open Graph sai sem imagem — melhor que apontar para uma
+      // que não existe e o compartilhamento mostrar um retângulo quebrado.
+      images: product.image
+        ? [{ url: product.image.url, alt: product.image.altText }]
+        : undefined,
     },
   };
 }

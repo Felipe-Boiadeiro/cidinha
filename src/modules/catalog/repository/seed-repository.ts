@@ -18,7 +18,6 @@ import { comDesconto } from "../format";
  * Toda a fotografia é provisória e licenciada — ver ASSETS.md e ADR-012.
  */
 
-const IMG = "https://images.unsplash.com/photo-";
 
 export const categories: Category[] = [
   { id: "cat-1", name: "Perfumes", slug: "perfumes", iconKey: "perfume" },
@@ -30,13 +29,23 @@ export const categories: Category[] = [
   { id: "cat-7", name: "Kits", slug: "kits", iconKey: "kit" },
 ];
 
+/**
+ * As TRÊS marcas que a loja de fato revende, conforme o caderno de estoque.
+ *
+ * Saíram O Boticário, Eudora, Quem Disse Berenice e Vult: não há evidência de
+ * que ela trabalhe com elas. Listar marca que a loja não vende é promessa que
+ * o carrinho não honra — o mesmo motivo pelo qual o frete grátis e o cupom
+ * foram removidos.
+ *
+ * Avon e Abelha Rainha ainda não têm produto: as páginas delas no caderno não
+ * foram fotografadas. Marca sem produto some do menu sozinha
+ * (`getNavCategories` faz isso com categoria; a vitrine de marcas lista as
+ * que têm produto).
+ */
 export const brands: Brand[] = [
   { id: "brd-1", name: "Natura", slug: "natura", description: "Beleza que respeita a natureza e a sua pele." },
-  { id: "brd-2", name: "O Boticário", slug: "o-boticario", description: "Fragrâncias e cuidados que marcam presença." },
-  { id: "brd-3", name: "Eudora", slug: "eudora", description: "Maquiagem e perfumaria com atitude." },
-  { id: "brd-4", name: "Quem Disse, Berenice?", slug: "quem-disse-berenice", description: "Cor, liberdade e autoexpressão." },
-  { id: "brd-5", name: "Avon", slug: "avon", description: "Cuidado acessível para todos os dias." },
-  { id: "brd-6", name: "Vult", slug: "vult", description: "Maquiagem prática que acompanha a sua rotina." },
+  { id: "brd-2", name: "Avon", slug: "avon", description: "Cuidado acessível para todos os dias." },
+  { id: "brd-3", name: "Abelha Rainha", slug: "abelha-rainha", description: "Perfumaria e cuidados com presença brasileira." },
 ];
 
 /**
@@ -84,18 +93,11 @@ export function criarSeedRepository(): CatalogRepository {
       if (!base) return null;
 
       const detail = productDetails[slug] ?? defaultDetail;
-      const extraImages =
-        "extraImages" in detail && detail.extraImages
-          ? detail.extraImages.map((i) => ({
-              url: `${IMG}${i.id}?w=800&h=800&fit=crop&q=80`,
-              altText: i.altText,
-            }))
-          : [];
 
       // Sem variações próprias no seed, a variante única espelha o produto —
       // assim a UI trata todos os casos com o mesmo formato.
       const variants =
-        detail.variants.length > 0
+        detail.variants && detail.variants.length > 0
           ? detail.variants
           : [
               {
@@ -109,10 +111,12 @@ export function criarSeedRepository(): CatalogRepository {
 
       return {
         ...(await withRating(comDesconto(base))),
-        description: detail.description,
-        images: [base.image, ...extraImages],
+        description: detail.description ?? defaultDetail.description,
+        // Lista VAZIA quando o produto não foi fotografado — a galeria mostra
+        // o lugar reservado, e não uma imagem que não existe.
+        images: base.image ? [base.image] : [],
         variants,
-        attributes: detail.attributes,
+        attributes: detail.attributes ?? defaultDetail.attributes,
       };
     },
 

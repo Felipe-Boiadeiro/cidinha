@@ -120,7 +120,7 @@ export function verificarContratoDeEscrita(
         "Primeira imagem",
         "Segunda imagem",
       ]);
-      expect(salvo!.image.altText).toBe("Primeira imagem");
+      expect(salvo!.image?.altText).toBe("Primeira imagem");
     });
 
     it("aplica o desconto só quando a promoção está ligada", async () => {

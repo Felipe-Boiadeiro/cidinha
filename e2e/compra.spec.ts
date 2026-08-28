@@ -44,10 +44,10 @@ test("visitante navega da Home até a página de produto", async ({ page }) => {
 test("página de produto expõe preço e trilha de navegação", async ({
   page,
 }) => {
-  await page.goto("/produto/deo-parfum-essencia-ambar");
+  await page.goto("/produto/deo-parfum-natura-homem-nos");
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Deo Parfum Essência Âmbar",
+    "Deo Parfum Natura Homem Nós",
   );
 
   // Preço — informação comercial central. O parcelamento que este caso
@@ -62,20 +62,24 @@ test("página de produto expõe preço e trilha de navegação", async ({
 });
 
 test("a página abre na variação que o card anunciou", async ({ page }) => {
-  // O card do catálogo anuncia o preço do tamanho em `variantLabel` (75ml
-  // neste produto). Abrindo em outra variação, quem clicava num card de
-  // R$ 189,90 chegava numa página marcando R$ 149,90 — preço diferente do
-  // anunciado quebra confiança mesmo quando é mais barato.
+  // O card do catálogo anuncia o preço da variação em `variantLabel`.
+  // Abrindo em outra, quem clicava num card de R$ 189,90 chegava numa página
+  // marcando R$ 149,90 — preço diferente do anunciado quebra confiança mesmo
+  // quando é mais barato.
+  //
+  // Com o catálogo real, cada produto tem UMA variação, então hoje a
+  // igualdade é quase trivial. O caso fica: no dia em que um produto ganhar
+  // tamanhos diferentes, é ele que acusa se a página abrir na variação errada.
   await page.goto("/catalogo");
 
-  const card = page.getByRole("article").filter({ hasText: "Essência Âmbar" });
+  const card = page.getByRole("article").filter({ hasText: "Homem Nós" });
   const precoNoCard = await card
     .locator("p")
     .filter({ hasText: /^R\$/ })
     .last()
     .innerText();
 
-  await page.goto("/produto/deo-parfum-essencia-ambar");
+  await page.goto("/produto/deo-parfum-natura-homem-nos");
   const precoNaPagina = await page
     .locator("main p")
     .filter({ hasText: /^R\$/ })
@@ -86,14 +90,30 @@ test("a página abre na variação que o card anunciou", async ({ page }) => {
 });
 
 test("trocar a variação atualiza o preço exibido", async ({ page }) => {
-  await page.goto("/produto/deo-parfum-essencia-ambar");
+  await page.goto("/produto/deo-parfum-natura-homem-nos");
 
-  const precos = page.locator("main p").filter({ hasText: /^R\$/ });
+  /*
+   * PULA QUANDO NÃO HÁ O QUE TROCAR, e volta sozinho quando houver.
+   *
+   * O catálogo real tem uma variação por produto: a dona vende cada perfume
+   * num tamanho só. Com um botão único não existe troca a exercitar, e um
+   * teste que clica num "50ml" inexistente falharia por causa do estoque, não
+   * do código.
+   *
+   * A condição é medida na página, não fixada aqui: no dia em que um produto
+   * ganhar tamanhos, este caso volta a rodar sem ninguém lembrar dele.
+   */
+  const opcoes = page.getByRole("radio");
+  const quantas = await opcoes.count();
+  test.skip(
+    quantas < 2,
+    "produto com uma variação só: não há troca para exercitar",
+  );
+
+  const precos = page.locator("main p").filter({ hasText: /^R$/ });
   const precoInicial = await precos.nth(1).innerText();
 
-  // 50ml não é a variação inicial (a página abre em 75ml, a anunciada),
-  // então clicar nela precisa mudar o preço.
-  await page.getByText("50ml", { exact: true }).click();
+  await opcoes.nth(1).click();
 
   await expect(async () => {
     expect(await precos.nth(1).innerText()).not.toBe(precoInicial);

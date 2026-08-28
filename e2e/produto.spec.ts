@@ -8,7 +8,7 @@ import { test, expect } from "@playwright/test";
  * uma nota zerada, e nada no site afirma avaliação que não existe.
  */
 
-const PRODUTO = "/produto/deo-parfum-essencia-ambar";
+const PRODUTO = "/produto/deo-parfum-natura-homem-nos";
 
 test.describe("avaliações", () => {
   test("produto sem avaliação mostra o estado vazio, não nota zerada", async ({

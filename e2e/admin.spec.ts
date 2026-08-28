@@ -65,7 +65,7 @@ test("sem banco, o formulário fica desabilitado e diz o que destravar", async (
   // A suíte roda COM senha e SEM banco. O motivo exibido precisa ser o do
   // banco — dizer só "edição indisponível" deixaria quem for configurar o
   // ambiente sem saber o que falta.
-  await page.goto("/admin/produtos/deo-parfum-essencia-ambar");
+  await page.goto("/admin/produtos/deo-parfum-natura-homem-nos");
 
   await expect(page.getByText(/DATABASE_URL/)).toBeVisible();
 

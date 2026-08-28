@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
 /**
@@ -25,14 +26,32 @@ export function ProductGallery({
   return (
     <div className="flex flex-col gap-4">
       <div className="relative aspect-square overflow-hidden rounded-lg bg-surface-sunken">
-        <Image
-          src={current.url}
-          alt={current.altText}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 45vw"
-          className="object-cover"
-        />
+        {current ? (
+          <Image
+            src={current.url}
+            alt={current.altText}
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 45vw"
+            className="object-cover"
+          />
+        ) : (
+          /*
+           * PRODUTO AINDA NÃO FOTOGRAFADO.
+           *
+           * A galeria diz isso em vez de renderizar imagem vazia. Aqui o aviso
+           * NÃO é escondido do leitor de tela, ao contrário do card: na página
+           * de um produto só, quem não enxerga precisa saber que não há foto —
+           * é informação sobre o item que está prestes a comprar.
+           */
+          <p className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-brand-tertiary">
+            <Icon name="image" size={40} />
+            <span className="text-sm leading-relaxed">
+              Ainda não temos foto deste produto. Chame no WhatsApp que
+              mandamos uma na hora.
+            </span>
+          </p>
+        )}
       </div>
 
       {images.length > 1 && (

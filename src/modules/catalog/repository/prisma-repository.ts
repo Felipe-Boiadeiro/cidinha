@@ -110,10 +110,19 @@ function paraListItem(linha: LinhaProduto): ProductListItem {
     );
   }
 
+  /*
+   * SEM FOTO NÃO É ERRO — deixou de ser.
+   *
+   * Isto lançava, e a exceção derrubava a listagem inteira. Fazia sentido
+   * quando todo produto do seed tinha foto de banco de imagens: um produto
+   * sem foto ali só podia ser cadastro incompleto.
+   *
+   * Com o catálogo real, a maior parte do estoque ainda não foi fotografada,
+   * e a ausência é o estado normal. Quem decide o que mostrar é o card, que
+   * exibe "Foto em breve". Continuar lançando aqui deixaria a loja fora do ar
+   * até a última foto ser tirada.
+   */
   const capa = linha.images[0];
-  if (!capa) {
-    throw new Error(`Produto "${linha.slug}" está sem imagem.`);
-  }
 
   const promocional = promocionalVisivel(principal);
 
@@ -125,7 +134,7 @@ function paraListItem(linha: LinhaProduto): ProductListItem {
     brandName: linha.brand.name,
     brandSlug: linha.brand.slug,
     categorySlug: linha.category.slug,
-    image: { url: capa.url, altText: capa.altText },
+    image: capa ? { url: capa.url, altText: capa.altText } : undefined,
     price: paraNumero(principal.price),
     promotionalPrice: promocional,
     variantLabel: principal.variantLabel,

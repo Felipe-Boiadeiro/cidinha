@@ -99,7 +99,7 @@ await p.locator('textarea[name="descricao"]').fill(
   "Produto criado pela verificação do fluxo completo.",
 );
 await p.locator('select[name="categoriaId"]').selectOption({ label: "Maquiagem" });
-await p.locator('select[name="marcaId"]').selectOption({ label: "Vult" });
+await p.locator('select[name="marcaId"]').selectOption({ label: "Natura" });
 await p.locator('input[name="preco"]').fill("149,90");
 
 // Promoção ligada com valor MAIOR que o normal: tem de ser recusada.

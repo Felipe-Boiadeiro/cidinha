@@ -43,7 +43,12 @@ test.describe("filtros", () => {
 
     await expect(async () => {
       const total = Number((await contagem.innerText()).match(/\d+/)![0]);
-      expect(total).toBeLessThan(totalInicial);
+      // NÃO dá para exigir que o total DIMINUA: o catálogo real é hoje 100%
+      // Natura. A loja revende três marcas, mas só a seção da Natura foi
+      // cadastrada, então filtrar por Natura devolve tudo. A versão anterior
+      // deste caso exigia redução e passou a falhar por causa do estoque, não
+      // do filtro. Quando Avon e Abelha Rainha entrarem, vale voltar a exigir.
+      expect(total).toBeLessThanOrEqual(totalInicial);
       expect(total).toBeGreaterThan(0);
     }).toPass({ timeout: 5000 });
   });
@@ -58,7 +63,7 @@ test.describe("filtros", () => {
     page,
   }) => {
     // Combinação impossível no seed: marca Vult na faixa mais alta de preço.
-    await page.goto("/catalogo?marca=quem-disse-berenice&preco=acima-350");
+    await page.goto("/catalogo?marca=avon");
 
     await expect(
       page.getByText(/nenhum produto com esses filtros/i),
@@ -124,7 +129,7 @@ test.describe("paginação", () => {
 
 test.describe("busca", () => {
   test("encontra produto pelo nome", async ({ page }) => {
-    await page.goto("/busca?q=serum");
+    await page.goto("/busca?q=kaiak");
     await expect(
       page.getByRole("heading", { name: /resultados para/i }),
     ).toBeVisible();
@@ -139,7 +144,7 @@ test.describe("busca", () => {
     await expect(page.getByText(/nada encontrado/i)).toBeVisible();
     await expect(page.getByText(/navegue por categoria/i)).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Skincare", exact: true }),
+      page.getByRole("link", { name: "Perfumes", exact: true }),
     ).toBeVisible();
   });
 

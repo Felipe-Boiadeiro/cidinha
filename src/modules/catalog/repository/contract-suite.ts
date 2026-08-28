@@ -38,9 +38,13 @@ export function verificarContrato(
         expect(p.price, `${p.slug}: price > 0`).toBeGreaterThan(0);
         expect(Number.isFinite(p.price), `${p.slug}: price finito`).toBe(true);
 
-        expect(p.image.url, `${p.slug}: image.url`).toBeTruthy();
-        // Pode ser vazio (imagem decorativa), mas nunca ausente.
-        expect(typeof p.image.altText, `${p.slug}: altText`).toBe("string");
+        // A FOTO É OPCIONAL: a loja abriu com produtos ainda não
+        // fotografados. O que o contrato exige é coerência — se houver foto,
+        // ela precisa ter endereço e texto alternativo, nunca meio preenchida.
+        if (p.image) {
+          expect(p.image.url, `${p.slug}: image.url`).toBeTruthy();
+          expect(typeof p.image.altText, `${p.slug}: altText`).toBe("string");
+        }
 
         expect(typeof p.inStock, `${p.slug}: inStock`).toBe("boolean");
       }
@@ -69,7 +73,9 @@ export function verificarContrato(
 
       expect(detalhe).not.toBeNull();
       expect(detalhe!.description).toBeTruthy();
-      expect(detalhe!.images.length).toBeGreaterThan(0);
+      // SEM exigir que haja foto: o catálogo real entrou sem fotografia, e o
+      // contrato não pode obrigar o que a loja ainda não tem. O que ele exige
+      // é coerência de cada foto que existir.
       for (const img of detalhe!.images) {
         expect(img.url).toBeTruthy();
         expect(typeof img.altText).toBe("string");

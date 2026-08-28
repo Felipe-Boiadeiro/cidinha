@@ -1,358 +1,529 @@
 import type { ProductListItem } from "./types";
 
 /**
- * Catálogo de demonstração — 18 produtos cobrindo as 7 categorias e as 6
- * marcas, com variação de preço, disponibilidade, promoção e avaliação
- * suficiente para exercitar filtros, ordenação e páginação.
+ * CATÁLOGO REAL DA LOJA.
  *
- * Nomes, preços, avaliações e estoque são FICTÍCIOS. A fotografia é de banco
- * (Unsplash) e não retrata produtos reais dessas marcas — ver ASSETS.md e
- * ADR-012. Substituído pelo catálogo real na Fase 2.
+ * Origem: o caderno de estoque da dona, fotografado em 22/08/2026, seção
+ * Natura. Cada item foi conferido contra o catálogo oficial (natura.com.br)
+ * antes de entrar aqui — nome completo, linha e volume vêm de lá, não da
+ * leitura do caderno.
  *
- * Critério das fotos: quentes, de luz natural e sem marca de terceiro
- * legível. Algumas se repetem entre produtos porque o acervo verificado que
- * atende a esse critério é limitado; toda reutilização está registrada em
- * ASSETS.md.
+ * ENTRARAM SÓ OS CONFIRMADOS. Ficaram de fora, de propósito:
+ *
+ *   - itens cujo nome não existe no catálogo oficial ("morango e baunilha",
+ *     "urbano norte", "luna brilho", "pêra");
+ *   - itens sem preço anotado no caderno (o bloco de desodorante em creme);
+ *   - itens cuja linha e aroma existem, mas não naquele formato específico
+ *     (Kaiak Aventura Feminino, Kaiak Oceano Feminino, os cremes de 78,90).
+ *
+ * Inventar qualquer um deles colocaria no ar um produto que a loja não tem.
+ *
+ * NENHUM PRODUTO TEM FOTO, e isso é deliberado. Ela ainda não fotografou o
+ * estoque, e a alternativa seria pendurar foto de banco de imagens num produto
+ * de marca real — o erro que este projeto já corrigiu uma vez, quando cinco
+ * fotos exibiam marcas de terceiros em produtos anunciados como de outra
+ * marca. O card mostra "Foto em breve" enquanto isso.
+ *
+ * AVON E ABELHA RAINHA ainda não estão aqui: o caderno tem seções próprias
+ * para elas, que ainda não foram fotografadas.
  */
 
 const IMG = "https://images.unsplash.com/photo-";
-const SQ = "?w=800&h=800&fit=crop&q=80";
 
-/** Fotos verificadas (HTTP 200 + inspeção visual). */
 /**
- * Fotografia provisória (ADR-012). TODA imagem aqui foi conferida em tamanho
- * grande: nenhuma exibe nome de marca legível.
+ * Fotografia EDITORIAL — hero, banner e seção institucional.
  *
- * FORAM REMOVIDAS cinco fotos que exibiam marcas de terceiros em letras
- * legíveis, usadas como se fossem produtos de Natura, Eudora e O Boticário:
- * Glossier, Nécessaire, Faberlic/Bioglow, NEAUTHY e MENDER (esta última ainda
- * estampando "CBD"). Numa loja no ar isso é produto de uma marca anunciado
- * como de outra.
- *
- * REGRA PARA QUEM FOR ACRESCENTAR FOTO: abra a imagem em pelo menos 1000px e
- * leia os rótulos. Descritor genérico ("vitamin C face serum") pode ficar;
- * nome de marca, não. Em miniatura o texto some e o problema passa.
- *
- * Sobraram 10 fotos para 18 produtos, então algumas se repetem. A repetição é
- * distribuída de modo que dois produtos com a mesma foto nunca caiam na mesma
- * categoria — assim nenhuma página de categoria mostra imagem duplicada.
+ * Não são fotos de produto e não são apresentadas como tal: são ambientação.
+ * É por isso que continuam sendo de banco de imagens enquanto as fotos do
+ * estoque não existem. Ver ASSETS.md e ADR-012.
  */
 export const PHOTO = {
-  amberPedestal: "1608571423902-eed4a5ad8108",
-  amberGroupDark: "1631730359585-38a4935cbec4",
   oilEucalyptus: "1617897903246-719242758050",
   handSerum: "1620916297397-a4a5402a3c6c",
-  jadeRoller: "1600428877878-1a0fd85beda8",
-  brushes: "1596462502278-27bfdc403348",
-  powderPot: "1503236823255-94609f598e71",
-  hairDryer: "1522338140262-f46f5913618a",
-  oilOnSkin: "1573461160327-b450ce3d8e7f",
-  amberVials: "1602928321679-560bb453f190",
+  amberPedestal: "1608571423902-eed4a5ad8108",
 } as const;
 
-const img = (id: string, altText: string) => ({ url: `${IMG}${id}${SQ}`, altText });
+/** Atalho para quando as fotos de produto existirem. */
+export const fotoDeProduto = (id: string, altText: string) => ({
+  url: `${IMG}${id}?w=800&h=800&fit=crop&q=80`,
+  altText,
+});
 
+/**
+ * Preços e disponibilidade vêm do caderno. Onde ele não anotou quantidade, o
+ * produto entra como disponível — ele está no estoque, só não foi contado.
+ */
 export const catalog: ProductListItem[] = [
-  // ---------------------------------------------------------------- Perfumes
+  // ------------------------------------------------- Perfumaria masculina
   {
-    id: "prd-1",
-    slug: "deo-parfum-essencia-ambar",
-    name: "Deo Parfum Essência Âmbar",
-    shortDescription: "Eau de Parfum 75ml",
+    id: "nat-homem-nos-parfum",
+    slug: "deo-parfum-natura-homem-nos",
+    name: "Deo Parfum Natura Homem Nós",
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "perfumes",
-    image: img(PHOTO.amberPedestal, "Frasco âmbar de perfume sobre pedestal de madeira, em luz natural"),
-    price: 249.9,
-    promotionalPrice: 189.9,
-    variantLabel: "75ml",
-    badge: "oferta",
+    price: 279.9,
+    variantLabel: "100 ml",
     inStock: true,
   },
   {
-    id: "prd-2",
-    slug: "eau-de-parfum-flor-de-baunilha",
-    name: "Eau de Parfum Flor de Baunilha",
-    shortDescription: "Fragrância amadeirada 50ml",
-    brandName: "O Boticário",
-    brandSlug: "o-boticario",
+    id: "nat-homem-absoluto-parfum",
+    slug: "deo-parfum-natura-homem-absoluto",
+    name: "Deo Parfum Natura Homem Absoluto",
+    brandName: "Natura",
+    brandSlug: "natura",
     categorySlug: "perfumes",
-    image: img(PHOTO.amberGroupDark, "Conjunto de frascos âmbar de perfume sobre superfície escura, com luz quente"),
-    price: 319.9,
-    variantLabel: "50ml",
-    badge: "mais-vendido",
+    price: 279.9,
+    variantLabel: "100 ml",
     inStock: true,
   },
   {
-    id: "prd-3",
-    slug: "colonia-brisa-citrica",
-    name: "Colônia Brisa Cítrica",
-    shortDescription: "Fragrância leve 100ml",
-    brandName: "Eudora",
-    brandSlug: "eudora",
+    id: "nat-homem-identidad-parfum",
+    slug: "deo-parfum-natura-homem-identidad",
+    name: "Deo Parfum Natura Homem Identidad",
+    brandName: "Natura",
+    brandSlug: "natura",
     categorySlug: "perfumes",
-    image: img(PHOTO.amberVials, "Frascos de vidro âmbar alinhados sobre superfície clara, mostrando a cor do líquido"),
-    price: 159.9,
-    promotionalPrice: 119.9,
-    variantLabel: "100ml",
-    badge: "oferta",
-    inStock: true,
-  },
-
-  // --------------------------------------------------------------- Skincare
-  {
-    id: "prd-4",
-    slug: "ritual-facial-rosa-quartzo",
-    name: "Ritual Facial Rosa Quartzo",
-    shortDescription: "Sérum + rolo facial",
-    brandName: "O Boticário",
-    brandSlug: "o-boticario",
-    categorySlug: "skincare",
-    image: img(PHOTO.jadeRoller, "Rolo facial de quartzo rosa ao lado de frasco de sérum sobre superfície clara"),
-    price: 179.9,
-    variantLabel: "Kit completo",
-    badge: "novo",
+    price: 279.9,
+    variantLabel: "100 ml",
     inStock: true,
   },
   {
-    id: "prd-5",
-    slug: "serum-vitamina-c-iluminador",
-    name: "Sérum Vitamina C Iluminador",
-    shortDescription: "Antioxidante facial 30ml",
-    brandName: "Eudora",
-    brandSlug: "eudora",
-    categorySlug: "skincare",
-    image: img(PHOTO.handSerum, "Mãos segurando um frasco de sérum facial com conta-gotas, sobre tecido claro"),
-    price: 159.9,
-    promotionalPrice: 129.9,
-    variantLabel: "30ml",
-    badge: "oferta",
-    inStock: true,
-  },
-  {
-    id: "prd-6",
-    slug: "hidratante-facial-antissinais",
-    name: "Hidratante Facial Antissinais",
-    shortDescription: "Textura leve 40g",
+    id: "nat-essencial-m-parfum",
+    slug: "deo-parfum-essencial-masculino",
+    name: "Deo Parfum Essencial Masculino",
     brandName: "Natura",
     brandSlug: "natura",
-    categorySlug: "skincare",
-    image: img(PHOTO.oilEucalyptus, "Frasco com conta-gotas sobre bandeja de madeira clara, ao lado de ramo de eucalipto"),
-    price: 135.9,
-    variantLabel: "40g",
-    badge: "mais-vendido",
+    categorySlug: "perfumes",
+    price: 279.9,
+    variantLabel: "100 ml",
     inStock: true,
   },
   {
-    id: "prd-7",
-    slug: "agua-micelar-suave",
-    name: "Água Micelar Suave",
-    shortDescription: "Limpeza facial 200ml",
-    brandName: "Avon",
-    brandSlug: "avon",
-    categorySlug: "skincare",
-    image: img(PHOTO.amberPedestal, "Frasco de vidro âmbar sobre pedestal de madeira, em luz natural"),
-    price: 59.9,
-    variantLabel: "200ml",
-    inStock: true,
-  },
-  {
-    id: "prd-8",
-    slug: "serum-facial-noturno",
-    name: "Sérum Facial Noturno",
-    shortDescription: "Regeneração noturna 30ml",
+    id: "nat-homem-colonia",
+    slug: "deo-colonia-natura-homem",
+    name: "Deo Colônia Natura Homem",
     brandName: "Natura",
     brandSlug: "natura",
-    categorySlug: "skincare",
-    image: img(PHOTO.amberVials, "Frascos de vidro âmbar alinhados, com o líquido visível contra o fundo"),
-    price: 89.9,
-    variantLabel: "30ml",
-    inStock: false,
-  },
-
-  // ------------------------------------------------------------------ Corpo
-  {
-    id: "prd-9",
-    slug: "locao-corporal-hidratacao-intensa",
-    name: "Loção Corporal Hidratação Intensa",
-    shortDescription: "Absorção rápida 400ml",
-    brandName: "Avon",
-    brandSlug: "avon",
-    categorySlug: "corpo",
-    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo sobre a pele, em luz quente"),
-    price: 74.9,
-    variantLabel: "400ml",
+    categorySlug: "perfumes",
+    price: 244.9,
+    variantLabel: "100 ml",
     inStock: true,
   },
   {
-    id: "prd-10",
-    slug: "oleo-corporal-relaxante",
-    name: "Óleo Corporal Relaxante",
-    shortDescription: "Blend botânico 150ml",
+    id: "nat-kaiak-classico-m",
+    slug: "deo-colonia-kaiak-classico-masculino",
+    name: "Deo Colônia Kaiak Clássico Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 189.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kaiak-urbe-m",
+    slug: "deo-colonia-kaiak-urbe-masculino",
+    name: "Deo Colônia Kaiak Urbe Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 189.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kaiak-aventura-m",
+    slug: "deo-colonia-kaiak-aventura-masculino",
+    name: "Deo Colônia Kaiak Aventura Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 178.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+
+  // -------------------------------------------------- Perfumaria feminina
+  {
+    id: "nat-essencial-exclusivo-f",
+    slug: "deo-parfum-essencial-exclusivo-feminino",
+    name: "Deo Parfum Essencial Exclusivo Feminino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 279.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-essencial-exclusivo-floral",
+    slug: "deo-parfum-essencial-exclusivo-floral",
+    name: "Deo Parfum Essencial Exclusivo Floral Feminino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 279.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-ilia-completa",
+    slug: "deo-parfum-ilia-completa",
+    name: "Deo Parfum Ilía Completa",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 279.9,
+    variantLabel: "50 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-luna-marcante",
+    slug: "deo-colonia-luna-marcante",
+    name: "Deo Colônia Luna Marcante",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 185.9,
+    variantLabel: "75 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-luna-absoluta",
+    slug: "deo-colonia-luna-absoluta",
+    name: "Deo Colônia Luna Absoluta",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 185.9,
+    variantLabel: "75 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kriska-classica",
+    slug: "deo-colonia-kriska-classica",
+    name: "Deo Colônia Kriska Clássica",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 169.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kriska-drama",
+    slug: "deo-colonia-kriska-drama",
+    name: "Deo Colônia Kriska Drama",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 169.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kriska-jeans",
+    slug: "deo-colonia-kriska-jeans",
+    name: "Deo Colônia Kriska Jeans",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 169.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kriska-delirio",
+    slug: "deo-colonia-kriska-delirio",
+    name: "Deo Colônia Kriska Delírio",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 169.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-kaiak-classico-f",
+    slug: "deo-colonia-kaiak-classico-feminino",
+    name: "Deo Colônia Kaiak Clássico Feminino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "perfumes",
+    price: 169.9,
+    variantLabel: "100 ml",
+    inStock: true,
+  },
+
+  // ----------------------------------------------------------- Desodorante
+  {
+    id: "nat-refil-kaiak-m",
+    slug: "refil-desodorante-kaiak-masculino",
+    name: "Refil Desodorante Kaiak Masculino",
     brandName: "Natura",
     brandSlug: "natura",
     categorySlug: "corpo",
-    image: img(PHOTO.handSerum, "Mãos segurando um frasco de óleo com conta-gotas, sobre tecido claro"),
-    price: 119.9,
-    variantLabel: "150ml",
-    badge: "edicao-limitada",
+    price: 44.9,
+    variantLabel: "Refil",
     inStock: true,
   },
   {
-    id: "prd-11",
-    slug: "esfoliante-corporal-mineral",
-    name: "Esfoliante Corporal Mineral",
-    shortDescription: "Renovação suave 200g",
-    brandName: "O Boticário",
-    brandSlug: "o-boticario",
-    categorySlug: "corpo",
-    image: img(PHOTO.powderPot, "Pote aberto com pó de textura fina em tom rosado, com pincel apoiado"),
-    price: 94.9,
-    promotionalPrice: 69.9,
-    variantLabel: "200g",
-    badge: "oferta",
-    inStock: true,
-  },
-  {
-    id: "prd-12",
-    slug: "creme-para-maos-nutritivo",
-    name: "Creme para Mãos Nutritivo",
-    shortDescription: "Uso diário 75g",
-    brandName: "Avon",
-    brandSlug: "avon",
-    categorySlug: "corpo",
-    image: img(PHOTO.amberGroupDark, "Conjunto de frascos âmbar sobre superfície escura, com luz quente"),
-    price: 39.9,
-    variantLabel: "75g",
-    inStock: true,
-  },
-
-  // -------------------------------------------------------------- Maquiagem
-  {
-    id: "prd-13",
-    slug: "kit-pinceis-profissionais",
-    name: "Kit de Pincéis Profissionais",
-    shortDescription: "12 peças com estojo",
-    brandName: "Vult",
-    brandSlug: "vult",
-    categorySlug: "maquiagem",
-    image: img(PHOTO.brushes, "Conjunto de pincéis de maquiagem dispostos sobre fundo bege claro"),
-    price: 219.9,
-    variantLabel: "12 peças",
-    inStock: true,
-  },
-  {
-    id: "prd-14",
-    slug: "po-compacto-acabamento-natural",
-    name: "Pó Compacto Acabamento Natural",
-    shortDescription: "Alta cobertura 10g",
-    brandName: "Quem Disse, Berenice?",
-    brandSlug: "quem-disse-berenice",
-    categorySlug: "maquiagem",
-    image: img(PHOTO.powderPot, "Pote de pó compacto aberto com pincel apoiado, em tons rosados"),
-    price: 89.9,
-    variantLabel: "10g",
-    badge: "lancamento",
-    inStock: true,
-  },
-  {
-    id: "prd-15",
-    slug: "base-liquida-cobertura-media",
-    name: "Base Líquida Cobertura Média",
-    shortDescription: "Acabamento natural 30ml",
-    brandName: "Vult",
-    brandSlug: "vult",
-    categorySlug: "maquiagem",
-    image: img(PHOTO.oilEucalyptus, "Frasco com conta-gotas sobre bandeja de madeira clara, ao lado de ramo de eucalipto"),
-    price: 69.9,
-    variantLabel: "30ml",
-    inStock: true,
-  },
-
-  // ---------------------------------------------------------------- Cabelos
-  {
-    id: "prd-16",
-    slug: "mascara-capilar-reconstrutora",
-    name: "Máscara Capilar Reconstrutora",
-    shortDescription: "Cabelos danificados 300g",
-    brandName: "Eudora",
-    brandSlug: "eudora",
-    categorySlug: "cabelos",
-    image: img(PHOTO.oilOnSkin, "Conta-gotas aplicando óleo sobre a pele, em luz quente"),
-    price: 109.9,
-    variantLabel: "300g",
-    inStock: true,
-  },
-  {
-    id: "prd-17",
-    slug: "secador-profissional-compacto",
-    name: "Secador Profissional Compacto",
-    shortDescription: "2000W com difusor",
-    brandName: "Vult",
-    brandSlug: "vult",
-    categorySlug: "cabelos",
-    image: img(PHOTO.hairDryer, "Mão segurando secador de cabelo prateado sobre fundo rosa claro"),
-    price: 529.9,
-    promotionalPrice: 429.9,
-    variantLabel: "220V",
-    badge: "oferta",
-    inStock: true,
-  },
-
-  // ------------------------------------------------------------------- Kits
-  {
-    id: "prd-18",
-    slug: "kit-autocuidado-completo",
-    name: "Kit Autocuidado Completo",
-    shortDescription: "5 produtos selecionados",
+    id: "nat-refil-kaiak-aventura-m",
+    slug: "refil-desodorante-kaiak-aventura-masculino",
+    name: "Refil Desodorante Kaiak Aventura Masculino",
     brandName: "Natura",
     brandSlug: "natura",
-    categorySlug: "kits",
-    image: img(PHOTO.brushes, "Conjunto de pincéis de maquiagem dispostos sobre fundo bege claro"),
-    price: 389.9,
-    promotionalPrice: 299.9,
-    variantLabel: "5 itens",
-    badge: "novo",
+    categorySlug: "corpo",
+    price: 44.9,
+    variantLabel: "Refil",
+    inStock: true,
+  },
+  {
+    id: "nat-refil-kaiak-oceano-m",
+    slug: "refil-desodorante-kaiak-oceano-masculino",
+    name: "Refil Desodorante Kaiak Oceano Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 44.9,
+    variantLabel: "Refil",
+    inStock: true,
+  },
+  {
+    id: "nat-refil-biografia-m",
+    slug: "refil-desodorante-biografia-masculino",
+    name: "Refil Desodorante Natura Biografia Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 44.9,
+    variantLabel: "Refil",
+    inStock: true,
+  },
+  {
+    id: "nat-refil-biografia-f",
+    slug: "refil-desodorante-biografia-feminino",
+    name: "Refil Desodorante Natura Biografia Feminino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 44.9,
+    variantLabel: "Refil",
+    inStock: true,
+  },
+  {
+    id: "nat-refil-homem",
+    slug: "refil-desodorante-natura-homem",
+    name: "Refil Desodorante Natura Homem",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 44.9,
+    variantLabel: "Refil",
+    inStock: true,
+  },
+  {
+    id: "nat-spray-kaiak-m",
+    slug: "desodorante-spray-kaiak-masculino",
+    name: "Desodorante Spray Kaiak Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 56.9,
+    variantLabel: "Spray",
+    inStock: true,
+  },
+  {
+    id: "nat-spray-homem-nos",
+    slug: "desodorante-natura-homem-nos",
+    name: "Desodorante Natura Homem Nós",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 56.9,
+    variantLabel: "Spray",
+    inStock: true,
+  },
+  {
+    id: "nat-spray-biografia-m",
+    slug: "desodorante-spray-biografia-masculino",
+    name: "Desodorante Spray Natura Biografia Masculino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 56.9,
+    variantLabel: "Spray",
+    inStock: true,
+  },
+  {
+    id: "nat-spray-homem-tato",
+    slug: "desodorante-natura-homem-tato",
+    name: "Desodorante Natura Homem Tato",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 56.9,
+    variantLabel: "Spray",
+    inStock: true,
+  },
+  {
+    id: "nat-spray-biografia-f",
+    slug: "desodorante-spray-biografia-feminino",
+    name: "Desodorante Spray Natura Biografia Feminino",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 56.9,
+    variantLabel: "Spray",
+    inStock: true,
+  },
+
+  // --------------------------------------------------------- Body splash
+  {
+    id: "nat-splash-cereja-avela",
+    slug: "body-splash-tododia-cereja-e-avela",
+    name: "Body Splash Tododia Cereja e Avelã",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 96.9,
+    variantLabel: "200 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-splash-algodao",
+    slug: "body-splash-tododia-algodao",
+    name: "Body Splash Tododia Algodão",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 96.9,
+    variantLabel: "200 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-splash-caramelo-salgado",
+    slug: "body-splash-tododia-caramelo-salgado",
+    name: "Body Splash Tododia Caramelo Salgado",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 96.9,
+    variantLabel: "200 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-splash-pistache",
+    slug: "body-splash-tododia-pistache-em-creme",
+    name: "Body Splash Tododia Pistache em Creme",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 96.9,
+    variantLabel: "200 ml",
+    inStock: true,
+  },
+
+  // ------------------------------------------------- Hidratante corporal
+  {
+    id: "nat-creme-macadamia",
+    slug: "creme-nutritivo-corporal-tododia-macadamia",
+    name: "Creme Nutritivo Corporal Tododia Macadâmia",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 29.9,
+    variantLabel: "400 ml",
+    inStock: true,
+  },
+  {
+    id: "nat-creme-amora-jabuticaba",
+    slug: "creme-nutritivo-corporal-tododia-amora-vermelha-e-jabuticaba",
+    name: "Creme Nutritivo Corporal Tododia Amora Vermelha e Jabuticaba",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 29.9,
+    variantLabel: "400 ml",
+    inStock: true,
+  },
+
+  // ------------------------------------------------------------ Sabonetes
+  {
+    id: "nat-sab-maca-caramelada",
+    slug: "sabonete-em-barra-tododia-maca-caramelada-e-baunilha",
+    name: "Sabonete em Barra Tododia Maçã Caramelada e Baunilha",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 3.9,
+    variantLabel: "90 g",
+    inStock: true,
+  },
+  {
+    id: "nat-sab-manga-rosa",
+    slug: "sabonete-em-barra-tododia-manga-rosa-e-agua-de-coco",
+    name: "Sabonete em Barra Tododia Manga Rosa e Água de Coco",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 3.9,
+    variantLabel: "90 g",
+    inStock: true,
+  },
+  {
+    id: "nat-sab-macadamia",
+    slug: "sabonete-em-barra-tododia-macadamia",
+    name: "Sabonete em Barra Tododia Macadâmia",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 3.9,
+    variantLabel: "90 g",
+    inStock: true,
+  },
+  {
+    id: "nat-sab-amora-jabuticaba",
+    slug: "sabonete-em-barra-tododia-amora-vermelha-e-jabuticaba",
+    name: "Sabonete em Barra Tododia Amora Vermelha e Jabuticaba",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 3.9,
+    variantLabel: "90 g",
+    inStock: true,
+  },
+  {
+    id: "nat-sab-roma-flor-amora",
+    slug: "sabonete-em-barra-tododia-roma-e-flor-de-amora",
+    name: "Sabonete em Barra Tododia Romã e Flor de Amora",
+    brandName: "Natura",
+    brandSlug: "natura",
+    categorySlug: "corpo",
+    price: 3.9,
+    variantLabel: "90 g",
     inStock: true,
   },
 ];
 
 /**
- * Conteúdo exclusivo da página de produto, indexado por slug.
- * Fica separado de `catalog` para manter a lista de vitrine enxuta —
- * na Fase 2 os dois vêm de tabelas distintas (Product e ProductVariant).
+ * Descrição e atributos por produto.
+ *
+ * VAZIO de propósito. A descrição de cada produto é texto que a Natura
+ * escreve; copiá-la para cá seria republicar conteúdo de terceiro, e inventar
+ * uma seria pior. Até a dona escrever as dela, todos usam `defaultDetail`,
+ * que fala da curadoria da loja e não afirma nada sobre o produto.
  */
 export const productDetails: Record<
   string,
   {
-    description: string;
-    extraImages?: { id: string; altText: string }[];
-    variants: { id: string; label: string; price: number; promotionalPrice?: number; inStock: boolean }[];
-    attributes: Record<string, string>;
+    description?: string;
+    variants?: { id: string; label: string; price: number; promotionalPrice?: number; inStock: boolean }[];
+    attributes?: Record<string, string>;
   }
-> = {
-  "deo-parfum-essencia-ambar": {
-    description:
-      "Uma fragrância envolvente que abre em notas cítricas e se assenta em âmbar e madeiras. Foi escolhida para quem gosta de perfume marcante sem excesso — daqueles que ficam na memória de quem passa por perto. A projeção é moderada e a fixação acompanha o dia inteiro.",
-    extraImages: [
-      { id: PHOTO.amberGroupDark, altText: "Frasco de perfume fotografado sobre superfície escura com luz quente" },
-      { id: PHOTO.amberVials, altText: "Frascos de vidro âmbar alinhados, mostrando a cor do líquido" },
-    ],
-    variants: [
-      { id: "v1", label: "50ml", price: 189.9, promotionalPrice: 149.9, inStock: true },
-      { id: "v2", label: "75ml", price: 249.9, promotionalPrice: 189.9, inStock: true },
-      { id: "v3", label: "100ml", price: 319.9, inStock: false },
-    ],
-    attributes: {
-      "Família olfativa": "Amadeirada âmbar",
-      Fixação: "8 a 10 horas",
-      Ocasião: "Noite e dias frios",
-      Vegano: "Sim",
-    },
-  },
-};
+> = {};
 
-/** Detalhe genérico para produtos sem conteúdo próprio no seed. */
 export const defaultDetail = {
   description:
     "Produto selecionado pela curadoria da Cidinha. Escolhemos cada item pensando em qualidade, procedência e no resultado que ele entrega no uso do dia a dia. Se ficar em dúvida entre duas opções, chame a gente no WhatsApp que ajudamos a escolher.",

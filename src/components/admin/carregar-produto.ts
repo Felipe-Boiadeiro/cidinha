@@ -162,7 +162,7 @@ export async function listarProdutosDoPainelOuVitrine(): Promise<ProdutoDoPainel
     preco: p.price,
     precoPromocional: p.promotionalPrice,
     promocaoAtiva: p.promotionalPrice !== undefined,
-    imagemUrl: p.image.url,
+    imagemUrl: p.image?.url,
     emEstoque: p.inStock,
   }));
 }

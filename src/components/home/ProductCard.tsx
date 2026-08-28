@@ -84,17 +84,40 @@ export function ProductCard({
           aria-hidden="true"
           className="absolute inset-0"
         >
-          <Image
-            src={product.image.url}
-            alt={product.image.altText}
-            fill
-            priority={priority}
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className={cn(
-              "object-cover transition-transform duration-500 group-hover:scale-[1.04]",
-              !product.inStock && "opacity-60 grayscale-[35%]",
-            )}
-          />
+          {product.image ? (
+            <Image
+              src={product.image.url}
+              alt={product.image.altText}
+              fill
+              priority={priority}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={cn(
+                "object-cover transition-transform duration-500 group-hover:scale-[1.04]",
+                !product.inStock && "opacity-60 grayscale-[35%]",
+              )}
+            />
+          ) : (
+            /*
+             * SEM FOTO — e a ausencia e dita, nao disfarcada.
+             *
+             * Nada de `<img>` com src vazio: o navegador requisita a propria
+             * pagina e desenha o icone de imagem quebrada. E nada de foto de
+             * banco no lugar: seria anunciar um produto com a imagem de outro.
+             *
+             * `aria-hidden` porque quem usa leitor de tela ja ouve o nome do
+             * produto no link ao lado; repetir "foto em breve" em cada card de
+             * uma grade de vinte produtos seria ruido.
+             */
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-brand-tertiary"
+            >
+              <Icon name="image" size={28} />
+              <span className="text-2xs uppercase tracking-[0.12em]">
+                Foto em breve
+              </span>
+            </span>
+          )}
         </Link>
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">

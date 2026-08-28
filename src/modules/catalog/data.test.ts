@@ -34,9 +34,13 @@ describe("catálogo de demonstração", () => {
     }
   });
 
-  it("exige alt text em toda imagem de produto", async () => {
+  it("exige alt text em toda imagem de produto QUE EXISTIR", async () => {
+    // A foto é opcional desde que o catálogo virou real: o estoque ainda não
+    // foi fotografado. O que continua obrigatório é que a foto presente tenha
+    // alternativa textual — imagem sem alt é barreira de acessibilidade.
     const all = await getAllProducts();
     for (const p of all) {
+      if (!p.image) continue;
       expect(p.image.altText.trim().length).toBeGreaterThan(0);
     }
   });
@@ -50,11 +54,21 @@ describe("catálogo de demonstração", () => {
     }
   });
 
-  it("calcula o percentual de desconto de quem está em promoção", async () => {
+  it("todo produto em promoção tem desconto coerente", async () => {
+    /*
+     * HOJE NÃO HÁ NENHUMA PROMOÇÃO: o caderno de estoque não anotou preço
+     * promocional em nenhum item. O caso não exige que exista uma — exigir
+     * levaria alguém a inventar promoção só para o teste passar.
+     *
+     * O que ele trava é a coerência: se um produto aparecer na lista de
+     * promoções, ele tem preço promocional menor que o normal e desconto
+     * positivo. O cálculo em si está coberto em `format.test.ts`.
+     */
     const promos = await getPromotionalProducts();
-    expect(promos.length).toBeGreaterThan(0);
     for (const p of promos) {
-      expect(p.discountPercentage).toBeGreaterThan(0);
+      expect(p.promotionalPrice, p.slug).toBeDefined();
+      expect(p.promotionalPrice!, p.slug).toBeLessThan(p.price);
+      expect(p.discountPercentage, p.slug).toBeGreaterThan(0);
     }
   });
 });
@@ -65,15 +79,17 @@ describe("getProductBySlug", () => {
   });
 
   it("devolve o detalhe completo de um produto existente", async () => {
-    const p = await getProductBySlug("deo-parfum-essencia-ambar");
+    const p = await getProductBySlug("deo-parfum-natura-homem-nos");
     expect(p).not.toBeNull();
     expect(p!.description.length).toBeGreaterThan(0);
-    expect(p!.images.length).toBeGreaterThan(0);
+    // A galeria pode vir vazia: o catálogo real entrou sem fotografia. O que
+    // não pode faltar é a variação, que é o que carrega preço e estoque —
+    // sem ela a página de produto não tem o que vender.
     expect(p!.variants.length).toBeGreaterThan(0);
   });
 
   it("garante ao menos uma variação mesmo sem detalhe próprio no seed", async () => {
-    const p = await getProductBySlug("creme-para-maos-nutritivo");
+    const p = await getProductBySlug("sabonete-em-barra-tododia-macadamia");
     expect(p!.variants).toHaveLength(1);
     expect(p!.variants[0].label).toBe(p!.variantLabel);
   });
@@ -131,7 +147,7 @@ describe("nota derivada de avaliações", () => {
   it("relacionados continuam vindo da mesma categoria mesmo sem nota", async () => {
     // A ordenação por nota deixou de existir; o critério não pode ter virado
     // ordem arbitrária que devolve produto de outra categoria.
-    const relacionados = await getRelatedProducts("deo-parfum-essencia-ambar");
+    const relacionados = await getRelatedProducts("deo-parfum-natura-homem-nos");
     expect(relacionados.length).toBeGreaterThan(0);
     expect(relacionados.every((p) => p.categorySlug === "perfumes")).toBe(true);
     expect(

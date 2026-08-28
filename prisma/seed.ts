@@ -71,7 +71,7 @@ async function main() {
       where: { slug: item.slug },
       update: {
         name: item.name,
-        description: detalhe.description,
+        description: detalhe.description ?? defaultDetail.description,
         shortDescription: item.shortDescription,
         brandId,
         categoryId,
@@ -81,7 +81,7 @@ async function main() {
       create: {
         name: item.name,
         slug: item.slug,
-        description: detalhe.description,
+        description: detalhe.description ?? defaultDetail.description,
         shortDescription: item.shortDescription,
         brandId,
         categoryId,
@@ -137,22 +137,21 @@ async function main() {
     // mais simples e mais previsível que reconciliar.
     await db.productImage.deleteMany({ where: { productId: produto.id } });
 
-    const extras =
-      "extraImages" in detalhe && detalhe.extraImages
-        ? detalhe.extraImages.map((i) => ({
-            url: `https://images.unsplash.com/photo-${i.id}?w=800&h=800&fit=crop&q=80`,
-            altText: i.altText,
-          }))
-        : [];
-
-    await db.productImage.createMany({
-      data: [item.image, ...extras].map((img, posicao) => ({
-        productId: produto.id,
-        url: img.url,
-        altText: img.altText,
-        position: posicao,
-      })),
-    });
+    /*
+     * Produto pode entrar SEM foto — e a maior parte do catálogo real está
+     * assim, porque o estoque ainda não foi fotografado. Gravar uma imagem
+     * inventada aqui colocaria no ar produto com a foto de outro.
+     */
+    if (item.image) {
+      await db.productImage.create({
+        data: {
+          productId: produto.id,
+          url: item.image.url,
+          altText: item.image.altText,
+          position: 0,
+        },
+      });
+    }
   }
 
   const [produtos, variacoes, imagens] = await Promise.all([

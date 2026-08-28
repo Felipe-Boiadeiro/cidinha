@@ -14,7 +14,7 @@ import { test, expect } from "@playwright/test";
 const ROTAS = [
   "/",
   "/catalogo",
-  "/produto/deo-parfum-essencia-ambar",
+  "/produto/deo-parfum-natura-homem-nos",
   "/presentes",
   "/entrega",
   "/faq",
